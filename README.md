@@ -4,10 +4,7 @@ Extract text from a folder of documents, compute sentence embeddings once, and r
 to cluster and label topics, browse an interactive 2D map, and answer semantic search and
 similarity queries.
 
-Built for academic and technical corpora: PDFs, HTML pages, and Markdown notes. The
-local development corpus is about 1,200 Markdown notes, supplied separately and not
-committed to this repository. The first full pipeline run takes a few minutes on CPU,
-then seconds when only a few files have changed.
+Built for academic and technical corpora: PDFs, HTML pages, and Markdown notes. 
 
 ## Install
 
