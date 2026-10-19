@@ -26,9 +26,9 @@ or versioning, and the merge semantics of 0001 are still wanted.
    and the filename stem is the profile name.
 2. **Default the directory to `profiles/` next to the configuration file.** Resolved from
    the discovered config's directory, so the normal personal config reads
-   `~/.config/corpus-atlas/profiles/` and a `-c ./config.toml` dev config reads
-   `./profiles/`. A new top-level `profiles_dir` key overrides it; a relative value
-   resolves against the configuration file's directory.
+   `~/.config/corpus-atlas/profiles/` and a `-c examples/config/config.toml` dev config
+   reads `examples/config/profiles/`. A new top-level `profiles_dir` key overrides it; a
+   relative value resolves against the configuration file's directory.
 3. **Combine inline tables and files**, and make a name declared in both an error rather
    than a silent precedence. Files are read sorted, and a filename that is not a simple
    identifier is rejected (reusing `IDENTIFIER_RE`).
@@ -55,12 +55,12 @@ or versioning, and the merge semantics of 0001 are still wanted.
   but it leaves a stub per profile in the main file and adds a special case inside the
   merge. The directory scan reuses the existing pieces and leaves the main file cleanest.
 - **Always the XDG directory, ignoring which config was loaded.** Simpler to state, but a
-  `-c ./config.toml` dev config and its local profiles would then live in different
-  directories, which is the surprise 0001 and 0003 were avoiding. Rejected in favour of
-  following the config file.
+  `-c examples/config/config.toml` dev config and its local profiles would then live in
+  different directories, which is the surprise 0001 and 0003 were avoiding. Rejected in
+  favour of following the config file.
 - **Keep everything in one file.** Rejected: that is the problem being solved.
 - **A `profiles/` directory as the only declaration site.** Would break every existing
-  inline config, including the repository's own `config.toml`, for no benefit. Both are
+  inline config, including the example under `examples/config/`, for no benefit. Both are
   kept.
 
 ## Consequences

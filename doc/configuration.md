@@ -15,13 +15,13 @@ The file is located in this order, first match winning:
 | 1 | `-c/--config PATH` |
 | 2 | `$CORPUS_ATLAS_CONFIG` |
 | 3 | the platform config directory, `user_config_dir("corpus-atlas")/config.toml` (`platformdirs`) |
-| 4 | `./config.toml` |
+| 4 | a user-created `config.toml` in the current directory (start from `examples/config/config.toml`) |
 | 5 | otherwise an error listing the locations searched |
 
 On Linux, step 3 is `$XDG_CONFIG_HOME/corpus-atlas/config.toml`, usually
 `~/.config/corpus-atlas/config.toml`. Note the precedence is deliberate: a personal
-config in the platform directory wins over a project-local `./config.toml`. To use the
-local file on purpose, pass `-c config.toml`.
+config in the platform directory wins over a project-local `config.toml`. To use the
+local file on purpose, pass `-c config.toml` or `-c examples/config/config.toml`.
 
 ## Rules
 
@@ -49,9 +49,9 @@ local file on purpose, pass `-c config.toml`.
 
 | Key | Type | Default | Consumed by |
 |---|---|---|---|
-| `directories` | list of strings | `["."]` | `_find_files()` in `main.py`, via `Config.expanded_directories` |
-| `patterns` | list of strings | `["*.pdf", "*.html", "*.md"]` | `_find_files()`, matched with `Path.match()` against the resolved path |
-| `recursive` | bool | `true` | `_find_files()`: `directory.walk()` when true, `directory.glob()` per pattern otherwise |
+| `directories` | list of strings | `["."]` | `iter_documents()` in `source.py`, via `Config.expanded_directories` |
+| `patterns` | list of strings | `["*.pdf", "*.html", "*.md"]` | `_iter_files()`, matched with `Path.match()` against the resolved path |
+| `recursive` | bool | `true` | `_iter_files()`: `directory.walk()` when true, `directory.glob()` per pattern otherwise |
 | `db_path` | string | `"corpus_atlas.db"` | `Database.__init__()` via `Config.db_path` |
 
 `directories` may point anywhere readable, including symlinks; symlinks are followed
@@ -91,7 +91,7 @@ keyword and label stages read. Ignored for text profiles.
 
 | Key | Type | Default | Consumed by |
 |---|---|---|---|
-| `model` | string | `"Salesforce/blip-image-captioning-base"` | `Captioner(model_name=...)` during `extract` |
+| `model` | string | `"Salesforce/blip-image-captioning-base"` | `Captioner(model_name=...)` during `extract` and `inspect` |
 | `device` | string | `"cpu"` | device the captioning model is moved to |
 
 The caption is English (BLIP). It does not affect the image vectors or `search`; it only
@@ -291,6 +291,13 @@ batch_size = 32
 device = "cpu"
 # "text" (default) or "image"; see profiles.md for image profiles.
 modality = "text"
+# Text encoder aligned to `model` for image profiles (search queries).
+text_model = ""
+
+[captioning]
+# Used only by image profiles to turn an image into `content_text`.
+model = "Salesforce/blip-image-captioning-base"
+device = "cpu"
 
 [topic_modeling]
 # Minimum documents for a cluster. Larger = fewer, broader topics.
@@ -322,6 +329,10 @@ cache_dir = ""
 output = "topic_map.html"
 # Only draw a centroid label for topics with at least this many documents.
 min_label_size = 15
+# Embed image thumbnails in the map so hover cards can show them.
+thumbnails = true
+# Longest edge of an embedded thumbnail, in pixels.
+thumbnail_size = 160
 
 [preprocess]
 # Steps run in order for every document. See preprocessing.md.

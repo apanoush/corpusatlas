@@ -25,9 +25,11 @@ Global options come from Typer itself: `--help`, `--install-completion`,
 | [`inspect`](#inspect) | Show the text one file contributes after preprocessing |
 
 Every command takes `-c/--config` pointing at the TOML file to load (when omitted, it is
-auto-discovered: `$CORPUS_ATLAS_CONFIG`, then the platform config directory, then
-`./config.toml`; see [configuration.md](configuration.md)), and `-p/--profile` to select a
-named [profile](profiles.md). All other settings come from that file.
+auto-discovered: `$CORPUS_ATLAS_CONFIG`, then the platform config directory, then a
+user-created `config.toml` in the current directory; see
+[configuration.md](configuration.md)). Every command except `profiles` also takes
+`-p/--profile` to select a named [profile](profiles.md). All other settings come from that
+file.
 
 ## `run`
 
@@ -40,6 +42,7 @@ Run the full pipeline: extract, embed, topics, visualize.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
+| `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 | `-m, --model` | TEXT | *(from config)* | Override `embedding.model` |
 | `-f, --force` | flag | off | Force re-extraction and re-embedding of all files |
 | `--skip-llm` | flag | off | Skip LLM topic naming, use keywords only |
@@ -88,6 +91,7 @@ skipped.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
+| `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 | `-m, --model` | TEXT | *(from config)* | Override `embedding.model` |
 | `-f, --force` | flag | off | Force re-embedding of all items |
 
@@ -105,6 +109,7 @@ size and top keywords.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
+| `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 | `-m, --model` | TEXT | *(from config)* | Filter embeddings by model |
 | `--skip-llm` | flag | off | Skip LLM topic naming |
 | `-o, --output-json` | TEXT | *(none)* | Save topic info as JSON |
@@ -152,6 +157,7 @@ Print the most representative words per topic, ranked by per-cluster TF-IDF scor
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
+| `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 | `-m, --model` | TEXT | *(from config)* | Filter embeddings by model |
 | `-t, --topic-id` | INTEGER | `-1` | Show words for one topic only |
 | `-n, --top-n` | INTEGER | `10` | Number of top words to show per topic |
@@ -172,6 +178,7 @@ Cluster the embeddings and write the interactive 2D map.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
+| `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 | `-m, --model` | TEXT | *(from config)* | Filter embeddings by model |
 | `-o, --output` | TEXT | *(from config)* | Override output HTML path |
 | `--skip-llm` | flag | off | Skip LLM topic naming |
@@ -206,6 +213,7 @@ Embed a text query and rank the stored documents by cosine similarity. Read-only
 |---|---|---|---|
 | `QUERY` | argument | required | Text to search for |
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
+| `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 | `-m, --model` | TEXT | *(from config)* | Filter embeddings by model |
 | `-k, --top-k` | INTEGER | `10` | Number of results to return |
 | `--json` | flag | off | Emit JSON on stdout instead of a table |
@@ -231,6 +239,7 @@ has been extracted and embedded. Read-only.
 |---|---|---|---|
 | `PATH` | argument | required | Path of the reference document |
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
+| `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 | `-m, --model` | TEXT | *(from config)* | Filter embeddings by model |
 | `-k, --top-k` | INTEGER | `5` | Number of results to return |
 | `--json` | flag | off | Emit JSON on stdout instead of a table |
@@ -239,8 +248,8 @@ Exits with status 1 when the path is not in the embedding table, or when no embe
 exist for the requested model.
 
 ```bash
-uv run corpus-atlas similar "data/src/graph theory.md" -k 5
-uv run corpus-atlas similar "data/src/graph theory.md" -k 5 --json
+uv run corpus-atlas similar "path/to/note.md" -k 5
+uv run corpus-atlas similar "path/to/note.md" -k 5 --json
 ```
 
 ## `info`
@@ -305,7 +314,7 @@ rule dropped the document.
 | Code | Meaning |
 |---|---|
 | `0` | Success |
-| `1` | No matching files, no embeddings found, or empty `items` table (reported in red on stderr) |
+| `1` | Configuration error, source error, invalid preprocessing rule, missing `inspect` file, no matching files, no embeddings found, or empty `items` table (reported in red on stderr) |
 
 ## Typical workflows
 

@@ -17,9 +17,10 @@ query text ──embed──> (D,) vector ──cosine──> scores (N,) ──
 corpus: embeddings (N, D), already L2-normalized ─┘
 ```
 
-1. The query is embedded with `config.embedding.model`, the same model used for the
-   corpus. A different model would put the query in a different space, so the command
-   refuses to run when no embeddings exist for the requested model.
+1. For text profiles the query is embedded with `config.embedding.model`, the same model
+   used for the corpus. A different model would put the query in a different space, so
+   the command refuses to run when no embeddings exist for the requested model. Image
+   profiles use `config.embedding.text_model` instead (see below).
 2. `Embedder` L2-normalizes, so cosine similarity is a plain dot product against the
    `(N, D)` matrix of stored vectors.
 3. `top_k` returns the highest scores using a partial sort when `k` is small relative to
@@ -45,7 +46,7 @@ Loading all embeddings and scoring them is O(N * D) per query and needs no index
 
 | Corpus size | Matrix in memory (384-d float32) | Fit |
 |---|---|---|
-| 2,300 (current) | 3.5 MB | instant |
+| ~1,200 (local dev corpus) | 1.8 MB | instant |
 | 100,000 | 154 MB | still fine with numpy |
 | 1,000,000+ | 1.5 GB | needs an approximate index (HNSW, faiss, or sqlite-vec) |
 
@@ -67,9 +68,8 @@ this; passage-level search does not. The fix is chunking long documents before e
 which would also change what topic modeling sees and is out of scope for now.
 
 A related consequence is that near-duplicate files score close to 1.0 and appear next to
-each other in results. In the current corpus the same note exists under two roots
-(`data/src` and the `concept_notes` source), so `similar` returns its twin at score 1.0
-before its actual neighbours.
+each other in results. A note that was copied under two roots produces a twin at score
+1.0 before its actual neighbours.
 
 ## Output
 
@@ -94,8 +94,8 @@ Scores are comparable across the results of a single query.
 ```bash
 corpus-atlas search "gradient descent convergence" -k 10
 corpus-atlas search "graph theory vertices edges" -k 5 --json > hits.json
-corpus-atlas similar "data/src/graph theory.md" -k 5
-corpus-atlas similar "data/src/graph theory.md" -k 5 --json
+corpus-atlas similar "path/to/note.md" -k 5
+corpus-atlas similar "path/to/note.md" -k 5 --json
 ```
 
 `similar` resolves the argument to an absolute path before looking it up, matching how

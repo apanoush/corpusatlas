@@ -11,8 +11,8 @@ config.toml
     v
 +-----------------------------------------------------------------+
 | File discovery                                                  |
-| _find_files(): walk directories, match patterns, dedupe by      |
-| resolved path, sort.                                            |
+| iter_documents() in source.py: walk directories or read an      |
+| external database; dedupe by resolved path, then sort.          |
 +-----------------------------------------------------------------+
     |
     v
@@ -51,7 +51,7 @@ config.toml
     v
 +-----------------------------------------------------------------+
 | Visualization                                                   |
-| Second UMAP (2-d) on the same embeddings -> Plotly scatter.     |
+| UMAP (2-d) on the same embeddings -> Plotly scatter.            |
 | Points colored by topic, centroid annotations, hover text.      |
 | Output: topic_map.html.                                         |
 +-----------------------------------------------------------------+
@@ -63,36 +63,39 @@ All modules live in `src/corpus_atlas/`.
 
 | Module | Responsibility | Key symbols |
 |---|---|---|
-| `main.py` | Typer CLI, the 7 commands, orchestration | `app`, `run`, `extract`, `embed`, `topics`, `words`, `visualize`, `info`, `_find_files`, `_run_extraction`, `_run_embedding` |
-| `config.py` | TOML loading into nested dataclasses, profile discovery and merging | `Config`, `PathsConfig`, `EmbeddingConfig`, `TopicModelingConfig`, `LLMConfig`, `VisualizationConfig`, `PreprocessConfig`, `load_config`, `list_profiles`, `profiles_directory`, `ConfigError` |
+| `main.py` | Typer CLI, the 11 commands, orchestration | `app`, `run`, `extract`, `embed`, `topics`, `words`, `visualize`, `search`, `similar`, `info`, `profiles`, `inspect`, `_collect_documents`, `_run_extraction`, `_run_embedding`, `_load_retrieval_matrix`, `_emit_hits` |
+| `config.py` | TOML loading into nested dataclasses, profile discovery and merging | `Config`, `PathsConfig`, `EmbeddingConfig`, `CaptioningConfig`, `TopicModelingConfig`, `LLMConfig`, `VisualizationConfig`, `PreprocessConfig`, `SourceConfig`, `load_config`, `list_profiles`, `profiles_directory`, `ConfigError` |
 | `preprocess.py` | Declarative text cleanup between extraction and embedding | `build_preprocessor`, `compile_steps`, `run_steps`, `PreprocessError` |
 | `source.py` | Document discovery from the filesystem or an external SQLite DB | `SourceDocument`, `iter_documents`, `SourceError` |
 | `db.py` | SQLite schema, upserts, cache queries | `Database`, `compute_content_hash`, `item_needs_reembedding`, `load_all_embeddings`, `load_all_texts` |
 | `extractor.py` | Format-specific text extraction | `extract_text`, `extract_pdf`, `extract_html`, `extract_markdown`, `_strip_frontmatter` |
 | `captioner.py` | Image captioning (image-modality profiles) | `Captioner`, `CAPTION_MAX_NEW_TOKENS` |
-| `embedder.py` | SentenceTransformer wrapper | `Embedder.load`, `Embedder.embed`, `Embedder.dimensions` |
+| `embedder.py` | SentenceTransformer wrapper | `Embedder.load`, `Embedder.embed`, `Embedder.embed_images`, `Embedder.dimensions` |
+| `thumbnails.py` | Embedded image previews for the hover card | `thumbnail_data_uri`, `thumbnails_for_paths`, `is_image`, `IMAGE_SUFFIXES` |
 | `topic_modeler.py` | Clustering, keywords, labeling | `run_topic_modeling`, `_cluster_keywords`, `_label_with_llm`, `_clean_label`, `_fallback_label`, `_build_stopwords`, `_words`, `FRENCH_STOPWORDS`, `LATEX_STOPWORDS`, `LABEL_SYSTEM_PROMPT`, `LABEL_MAX_NEW_TOKENS` |
 | `retrieval.py` | Semantic search and similarity | `Hit`, `cosine_scores`, `top_k`, `rank` |
 | `visualize.py` | UMAP projection and Plotly figure | `build_visualization`, `_build_figure`, `render_html`, `_generate_colors` |
 | `viz_template.py` | HTML/CSS/JS shell for the map page | `TEMPLATE` |
 
-Unit tests live in `tests/` and cover the topic modeling stage
-(`tests/test_topic_modeler.py`, run with `uv run pytest`). They exercise the degenerate
-inputs and the pure label helpers, not the model itself, so the suite runs without
+Unit tests live in `tests/` and cover configuration, the database cache, preprocessing,
+sources, retrieval, topic modeling, thumbnails, startup, and visualization. They exercise
+pure helpers and degenerate inputs, not the models themselves, so the suite runs without
 downloading or loading any weights.
 
 ### Data flow between modules
 
-`main.py` is the only module that imports other package modules; everything else is
-independent of the CLI. The dependency direction is:
+`main.py` is the only module that orchestrates the pipeline; everything else is
+independent of the CLI. Most support modules are leaves or depend only on `config.py`:
 
 ```
-main.py --> config.py
-        --> db.py
-        --> extractor.py
-        --> embedder.py
-        --> topic_modeler.py
-        --> visualize.py
+main.py --> config.py, db.py, source.py, retrieval.py
+        --> extractor.py, preprocess.py, embedder.py, captioner.py
+        --> topic_modeler.py, visualize.py
+
+preprocess.py --> config.py, extractor.py
+source.py     --> config.py
+config.py     --> thumbnails.py
+visualize.py  --> config.py, thumbnails.py, viz_template.py
 ```
 
 `topic_modeler.py` and `visualize.py` receive plain arrays and dicts (`embeddings`,
@@ -117,9 +120,10 @@ from a JSON file or a test fixture without a DB present.
 
 Note that `topics`, `words`, and `visualize` all re-run clustering from scratch: topic
 assignments are not persisted. Clustering is fast relative to embedding, but it does mean
-identical parameters are required to reproduce identical topic ids across commands. All
-UMAP and HDBSCAN randomness is fixed through configuration (`umap_random_state = 42`) so
-runs are reproducible as long as the corpus and parameters do not change.
+identical parameters are required to reproduce identical topic ids across commands. UMAP
+randomness is fixed through configuration (`umap_random_state = 42`), and HDBSCAN is
+deterministic for a fixed input order and parameters, so runs are reproducible as long as
+the corpus and parameters do not change.
 
 ## Database schema
 
@@ -128,9 +132,10 @@ CREATE TABLE items (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     file_path     TEXT    UNIQUE NOT NULL,
     file_type     TEXT    NOT NULL,      -- 'pdf', 'html', 'md', ...
-    content_hash  INTEGER NOT NULL,      -- CRC32 of the extracted text
-    content_text  TEXT    NOT NULL,
+    content_hash  INTEGER NOT NULL,      -- CRC32 of processed text (images: file bytes)
+    content_text  TEXT    NOT NULL,      -- extracted text (images: caption)
     title         TEXT,
+    metadata      TEXT,                  -- JSON object of source info fields
     modified_at   REAL,                  -- file mtime
     extracted_at  TEXT    NOT NULL DEFAULT (datetime('now'))
 );
@@ -162,6 +167,7 @@ Full details, including the caching and invalidation rules, in
 | `typer` + `rich` | CLI and terminal output |
 | `plotly` | interactive HTML figure |
 | `numpy` | vector operations |
+| `platformdirs` | platform-specific configuration directory |
 
 `torch` and `torchvision` are installed from PyTorch's own indexes (dedicated
 `[[tool.uv.index]]` entries), selected by dependency group: `torch-cpu` is a default group
@@ -178,8 +184,8 @@ table, which tied it to one particular note store. Owning the schema means any f
 PDFs, HTML pages, or Markdown files can be used as input.
 
 Trade-off: the corpus text is duplicated in the SQLite file, so the DB grows with the
-corpus (about 7 MB for 1154 documents). This is accepted for the sake of a single
-self-contained artifact.
+corpus (about 6 kB per document; a few thousand documents produce a database in the low
+tens of MB). This is accepted for the sake of a single self-contained artifact.
 
 ### 2. HDBSCAN directly on the raw embeddings
 
@@ -205,9 +211,11 @@ BERTopic. See [topic-modeling.md](topic-modeling.md) for the tuning levers.
 
 ### 3. CRC32 content hashing for change detection
 
-`Database.compute_content_hash()` is `zlib.crc32(text.encode("utf-8"))`. The hash covers
-the *extracted text*, not the file bytes, so a re-extraction that produces identical text
-is detected as unchanged even if the file was touched.
+`Database.compute_content_hash()` is `zlib.crc32(text.encode("utf-8"))`. For text
+profiles the hash covers the *processed text*, not the file bytes, so a re-extraction
+that produces identical text is detected as unchanged even if the file was touched. Image
+profiles use `compute_file_hash()` instead, a streamed CRC32 over the file bytes, because
+their stored text is a derived caption rather than the content itself.
 
 CRC32 has collisions, so a hash match can in principle hide a change. For a corpus of a
 few thousand documents the collision probability is negligible, and the speed
@@ -244,7 +252,7 @@ Alternatives considered:
 - **No LLM**: `--skip-llm` or an empty `llm.model_name` falls back to joining the top
   four TF-IDF keywords, which is the documented fallback when generation fails.
 
-### 5. A second, separate UMAP for the map
+### 5. A separate UMAP for the map
 
 Clustering no longer uses UMAP at all, so the visualization UMAP is simply the only one:
 `build_visualization()` fits a fresh 2D UMAP on the same embedding matrix with
@@ -303,10 +311,11 @@ The CLI is the process boundary, and importing it used to pull in the whole nati
 12.4 s before any command did anything, so `corpus-atlas similar` spent 12 s to do 0.14 s
 of work.
 
-The fix keeps the import graph shallow: `main.py` imports only `config`, `db`, and
-`retrieval` at module level, and the embedder, extractor, topic modeler, and visualizer
-are imported inside the functions that use them. Each of those modules also moves its own
-heavy import down to the point of use (`sentence_transformers` into `Embedder.model`,
+The fix keeps the import graph shallow: `main.py` imports only the light modules
+`config`, `db`, `retrieval`, and `source` at module level, and the embedder, extractor,
+topic modeler, and visualizer are imported inside the functions that use them. Each of
+those modules also moves its own heavy import down to the point of use
+(`sentence_transformers` into `Embedder.model`,
 `umap` and `plotly` into `build_visualization`, `transformers` into `_label_with_llm`,
 `fitz` into `extract_pdf`).
 

@@ -33,7 +33,7 @@ db_path = "~/notes/notes.db"
 
 ```bash
 uv run corpus-atlas profiles                 # list them
-uv run corpus-atlas -h                       # --profile/-p is on every command
+uv run corpus-atlas extract --help           # shared options, including -p
 uv run corpus-atlas extract -p papers
 uv run corpus-atlas run -p papers
 uv run corpus-atlas info -p papers
@@ -82,10 +82,10 @@ unknown profile 'papers' (available: notes, reports)
 
 ## What a profile can override
 
-Any section, with no special casing: `paths`, `embedding`, `topic_modeling`, `llm`,
-`visualization`, `preprocess`, and `source` (see [sources.md](sources.md)). Inheritance is
-per key, so a profile that sets only `paths.directories` keeps the shared embedding model
-and clustering parameters.
+Any section, with no special casing: `paths`, `embedding`, `captioning`,
+`topic_modeling`, `llm`, `visualization`, `preprocess`, and `source` (see
+[sources.md](sources.md)). Inheritance is per key, so a profile that sets only
+`paths.directories` keeps the shared embedding model and clustering parameters.
 
 ## Image profiles
 

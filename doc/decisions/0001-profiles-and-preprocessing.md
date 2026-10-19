@@ -67,3 +67,10 @@ the host must configure has to be expressible as data.
   where the section cannot be found.
 - Extending the op set is additive: new ops are a new branch in `preprocess.py` and a new
   row in `doc/preprocessing.md`, with no change to the configuration shape.
+
+## Later additions
+
+`keep_abstract` was added after this decision as a purpose-built form of section
+extraction for papers. It recognizes English and French abstract headings, defaults to
+dropping documents with no abstract, and reuses the same config shape. See
+[preprocessing.md](../preprocessing.md) for the op and its options.

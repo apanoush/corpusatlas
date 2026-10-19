@@ -5,8 +5,9 @@ to cluster and label topics, browse an interactive 2D map, and answer semantic s
 similarity queries.
 
 Built for academic and technical corpora: PDFs, HTML pages, and Markdown notes. The
-corpus behind `data/` is 1177 Markdown files; the whole pipeline over 1154 documents
-takes a few minutes on CPU the first time, then seconds when only a few files changed.
+local development corpus is about 1,200 Markdown notes, supplied separately and not
+committed to this repository. The first full pipeline run takes a few minutes on CPU,
+then seconds when only a few files have changed.
 
 ## Install
 
@@ -34,11 +35,12 @@ to `["dev", "torch-cuda"]` and running `uv sync`. Then set `device = "cuda"` (or
 ## Quick start
 
 ```bash
-# 1. Point the tool at your documents
-#    edit your config -> [paths].directories (see examples/config/)
+# 1. Create a config from the example and point it at your documents
+cp examples/config/config.toml config.toml
+#    edit [paths].directories
 
-# 2. Run the whole pipeline
-uv run corpus-atlas run
+# 2. Run the whole pipeline. Pass -c so a personal config cannot shadow this one.
+uv run corpus-atlas run -c config.toml
 
 # 3. Open the map
 xdg-open topic_map.html
@@ -52,7 +54,7 @@ uv run corpus-atlas embed       # texts -> vectors (cached)
 uv run corpus-atlas topics      # cluster and label
 uv run corpus-atlas words -n 20 # inspect a topic's keywords
 uv run corpus-atlas search "graph theory" # semantic search over the corpus
-uv run corpus-atlas similar "data/src/graph theory.md" # nearest documents
+uv run corpus-atlas similar "path/to/note.md" # nearest documents
 uv run corpus-atlas info        # DB stats + effective config
 ```
 
@@ -80,11 +82,12 @@ Full flag reference in [doc/cli.md](doc/cli.md).
 
 Everything is configured through a TOML file. When `-c/--config` is omitted it is
 auto-discovered: `$CORPUS_ATLAS_CONFIG`, then `~/.config/corpus-atlas/config.toml`, then
-`./config.toml`. Every key is optional and falls back to a default, and `$VAR` / `~` in
-paths are expanded. Named profiles for several corpora can be declared inline under
-`[profiles.<name>]` or as `<name>.toml` files in a `profiles/` directory next to the
-config. See [doc/configuration.md](doc/configuration.md) for the complete reference, and
-run `uv run corpus-atlas info` to see the values in effect.
+a user-created `config.toml` in the current directory. The repository ships a runnable
+split example in `examples/config/`. Every key is optional and falls back to a default,
+and `$VAR` / `~` in paths are expanded. Named profiles for several corpora can be
+declared inline under `[profiles.<name>]` or as `<name>.toml` files in a `profiles/`
+directory next to the config. See [doc/configuration.md](doc/configuration.md) for the
+complete reference, and run `uv run corpus-atlas info` to see the values in effect.
 
 ### Image corpora
 
@@ -113,11 +116,13 @@ English) retrieves the images nearest to it. See
 ## Project layout
 
 ```
-src/corpus_atlas/      the library: config, db, extractor, captioner, embedder,
-                       topic_modeler, retrieval, visualize, and the main.py CLI
+src/corpus_atlas/      the library: config, db, source, extractor, preprocess,
+                       captioner, embedder, topic_modeler, retrieval, visualize,
+                       thumbnails, and the main.py CLI
 examples/config/       split configuration example (defaults + profiles/)
 doc/                   documentation
-tests/                 pytest suite for the topic modeling stage
+tests/                 pytest suite for config, DB, preprocessing, sources,
+                       retrieval, topic modeling, thumbnails, startup, visualization
 ```
 
 Run the test suite with `uv run pytest`.

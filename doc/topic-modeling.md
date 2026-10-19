@@ -98,10 +98,11 @@ cluster) implemented with scikit-learn directly. Differences from BERTopic worth
 | `LATEX_STOPWORDS` | `topic_modeler.py`, 151 LaTeX commands and math symbols |
 | `topic_modeling.extra_stopwords` | config, lower-cased before merging |
 
-The French list exists because the corpus behind `data/src` is French notes; the LaTeX
+The French list exists because the local development corpus is French notes; the LaTeX
 list exists because raw LaTeX commands otherwise dominate keyword lists extracted from
-technical Markdown. The union is 644 terms (318 from scikit-learn, 12 of which overlap
-with the two custom lists).
+technical Markdown. The union is 644 terms: 318 from scikit-learn, 187 French, and 151
+LaTeX. Eleven scikit-learn terms overlap with the custom lists, and the custom lists share
+one term (`le`).
 
 The set is passed to scikit-learn as `stop_words`, so removal happens inside its
 analyzer: stopwords never become features. The default tokenizer also drops single
@@ -185,7 +186,7 @@ logger rather than swallowed, and never abort the run.
 ### Default model
 
 `Qwen/Qwen2.5-0.5B-Instruct`, a 0.5B-parameter instruction model that runs on CPU in
-about 2.7 s per topic, roughly 1.5 minutes for the 31 topics of the current corpus.
+about 2.7 s per topic, roughly 1.5 minutes for a 31-topic run.
 Labels it cannot produce cleanly degrade to keyword joins, so a bad label is never an
 error. Since the model is not a topic expert, skim the output rather than trusting it
 blindly: topics whose keywords are LaTeX commands, URLs, or scraped boilerplate tend to
@@ -226,8 +227,8 @@ The first case is an HDBSCAN requirement, not a bug in this code: its KD-tree qu
 all. The other two come from scikit-learn, which raises whenever the vocabulary ends up
 empty.
 
-These are covered by `tests/test_topic_modeler.py`. On the healthy 1154-document corpus
-the guards are inert and the result is unchanged: 31 topics, 579 outliers.
+These are covered by `tests/test_topic_modeler.py`. On a healthy 1,154-document local
+snapshot the guards were inert and the result was 31 topics and 579 outliers.
 
 ## Tuning
 
@@ -252,18 +253,19 @@ clustering does not write to the database.
 
 ### Reference run
 
-With the current configuration (`min_topic_size = 5`, `min_samples = 1`, `eom`, no LLM)
-over the 1154-document corpus:
+This is a historical measurement, not a claim about your corpus. With
+`min_topic_size = 5`, `min_samples = 1`, `eom`, and no LLM, over a 1,154-document local
+snapshot:
 
 | Metric | Value |
 |---|---|
 | Topics found | 31 |
-| Outliers | 579 of 1154 (50.2%) |
+| Outliers | 579 of 1,154 (50.2%) |
 | Topic size, min / median / max | 5 / 8 / 218 |
 
-Half the corpus landing in the outlier bucket is the most visible effect of
+Half that corpus landed in the outlier bucket, the most visible effect of
 `min_samples = 1` combined with `min_topic_size = 5` on 384-dimensional data: HDBSCAN
-demands a dense region before claiming a document, and most of this corpus is
+demands a dense region before claiming a document, and most of that corpus is
 heterogeneous notes. If that share is too high for your use, `min_topic_size` is the
 first knob to lower; if topics are too fragmented, raise it. See the table above.
 

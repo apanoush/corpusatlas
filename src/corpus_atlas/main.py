@@ -62,7 +62,10 @@ def _collect_documents(config: Config) -> list[SourceDocument]:
 
 
 def _run_extraction(
-    config: Config, db: Database, documents: list[SourceDocument]
+    config: Config,
+    db: Database,
+    documents: list[SourceDocument],
+    force: bool = False,
 ) -> int:
     from corpus_atlas.extractor import _guess_title, extract_text
     from corpus_atlas.preprocess import PreprocessError, build_preprocessor
@@ -139,7 +142,7 @@ def _run_extraction(
                 content_hash = Database.compute_content_hash(text)
 
             existing = db.get_item(str(file_path))
-            if existing and existing["content_hash"] == content_hash:
+            if not force and existing and existing["content_hash"] == content_hash:
                 # Text is unchanged, but the source may have corrected its metadata.
                 if document.metadata or document.title:
                     db.update_item_metadata(str(file_path), title, document.metadata)
@@ -339,7 +342,7 @@ def run(
     console.print(f"Found [bold]{len(documents)}[/bold] documents.")
 
     console.print("\n[bold]Step 1/4: Text Extraction[/bold]")
-    _run_extraction(config, db, documents)
+    _run_extraction(config, db, documents, force=force)
 
     console.print("\n[bold]Step 2/4: Embedding Computation[/bold]")
     embedded = _run_embedding(

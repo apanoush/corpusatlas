@@ -5,8 +5,8 @@ only pay for what changed. The schema is created by the tool itself on first use
 external tables are required.
 
 Path: `paths.db_path` in `config.toml` (default `corpus_atlas.db`), resolved with
-`expanduser()` and `resolve()`. Inspect the live values with
-`corpus-atlas info`.
+`expand_path()` (environment variables and `~`) and `resolve()`. Inspect the live values
+with `corpus-atlas info`.
 
 ## Schema
 
@@ -77,8 +77,11 @@ if stored hash == hash      -> skip (unchanged)
 else                        -> INSERT OR REPLACE the item
 ```
 
-The hash is computed over the **processed text** (after preprocessing, not the raw
-extracted text and not the file bytes). Consequences:
+For image profiles, `extract_text` is replaced by the captioner, an empty caption is
+kept, and `hash` is a streamed CRC32 of the file bytes rather than the caption.
+
+For text profiles the hash is computed over the **processed text** (after preprocessing,
+not the raw extracted text and not the file bytes). Consequences:
 
 - Touching a file without changing its content does not trigger a re-write.
 - Any change that alters the extracted text (edit, re-render, different extractor
@@ -172,9 +175,9 @@ disappear once the connection closes cleanly.
 
 ## Size
 
-Roughly 6.9 MB for 1154 Markdown documents (about 6 kB per document), dominated by
-`content_text`. Embeddings contribute 384 x 4 bytes = 1.5 kB per document, about 1.7 MB
-in total.
+About 6 kB per document, dominated by `content_text`. Embeddings contribute
+384 x 4 bytes = 1.5 kB per document. The exact size depends on the corpus and profile;
+the database is generated and gitignored.
 
 ## Known defects
 

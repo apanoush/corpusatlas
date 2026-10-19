@@ -18,7 +18,8 @@ A tool needs a platform-appropriate place to look for configuration, which in Ru
    1. `-c/--config PATH`
    2. `$CORPUS_ATLAS_CONFIG`
    3. `platformdirs.user_config_dir("corpus-atlas") / "config.toml"`
-   4. `./config.toml`
+   4. a user-created `config.toml` in the current directory (the repository ships
+      `examples/config/config.toml`)
    5. otherwise raise `ConfigError` listing the locations searched
 2. **Add `platformdirs`** as a dependency to provide the platform directory.
 3. **Expand environment variables and `~`** in `paths.directories`, `paths.db_path`,
@@ -28,10 +29,10 @@ A tool needs a platform-appropriate place to look for configuration, which in Ru
 
 - `platformdirs` is the Python counterpart of Rust's `directories`, so the behaviour is
   the same idea with the same XDG semantics on Linux and correct paths elsewhere.
-- User configuration winning over `./config.toml` matches how the tool is used: the
-  personal papers profile is the everyday default, and the repo's own `config.toml` is a
-  development file that is selected with `-c config.toml`. This also means a checkout
-  cannot silently shadow the personal profile.
+- User configuration winning over a project-local config matches how the tool is used:
+  the personal papers profile is the everyday default, and the example under
+  `examples/config/config.toml` is selected explicitly with `-c`. This also means a
+  checkout cannot silently shadow the personal profile.
 - An environment variable gives scripts and tests an unambiguous override without
   touching the filesystem.
 - `expand_path()` mirrors `shellexpand`, so `$papers` works the same as in the sibling
@@ -44,7 +45,7 @@ A tool needs a platform-appropriate place to look for configuration, which in Ru
   problem. Rejected in favour of the maintained library.
 - **Environment variable only (`$CORPUS_ATLAS_CONFIG`).** No directory search and no
   precedence question, but requires the variable to be exported everywhere.
-- **Local `./config.toml` ahead of the user config.** More conventional for project
+- **A project-local config ahead of the user config.** More conventional for project
   tools, but it would shadow the personal profile whenever the command runs inside a
   checkout, which is the common case here. Rejected.
 - **No expansion, absolute paths only.** Rejected: `$papers` is how the neighbouring tool

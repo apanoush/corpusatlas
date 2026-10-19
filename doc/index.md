@@ -18,7 +18,8 @@ config.toml (top-level defaults) + profiles/<name>.toml (overrides)
     |                    image profiles: BLIP caption (see profiles.md)
     v
 [3] Preprocessing       declarative steps from config (see preprocessing.md)
-    |                    CRC32 content hash of the processed text
+    |                    text: CRC32 of the processed text
+    |                    image profiles: CRC32 of the file bytes
     v
 [4] SQLite cache        skip unchanged documents, store text in the profile's DB
     |
@@ -36,8 +37,8 @@ config.toml (top-level defaults) + profiles/<name>.toml (overrides)
     `search` and `similar` directly, without re-clustering.
 ```
 
-Steps 1-4 run on every invocation and are cheap for unchanged files. Step 5 is the first
-expensive step and is skipped entirely when the cache is warm.
+Steps 1-4 run on `extract` and `run`, and are cheap for unchanged files. Step 5 is the
+first expensive step and is skipped entirely when the cache is warm.
 
 ## Documentation pages
 
@@ -58,7 +59,7 @@ expensive step and is skipped entirely when the cache is warm.
 ## Repository layout
 
 ```
-topic_modeling/
+corpus-atlas/
 ├── README.md                  # entry point
 ├── pyproject.toml             # package metadata, dependencies, CLI entry point
 ├── examples/config/           # split config example: defaults + profiles/
@@ -67,8 +68,9 @@ topic_modeling/
 └── tests/                     # pytest suite
 ```
 
-`corpus_atlas.db` and `topic_map.html` are build artifacts: delete them to start from
-scratch. The corpus under `data/` is external and is only read.
+The default `corpus_atlas.db` and `topic_map.html` are build artifacts: delete them to
+start from scratch. Profiles derive their own artifact names. The local corpus is
+external, is supplied separately, and is only read.
 
 Run the test suite with `uv run pytest`.
 

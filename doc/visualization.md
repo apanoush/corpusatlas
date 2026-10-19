@@ -141,16 +141,16 @@ a Dash component. So the whole tooltip becomes a plain-DOM card (`#hovercard`) d
 `"none"` still fires hover events, unlike `"skip"`, which suppresses them too.
 
 - Detection is by file type, taken from the suffix `load_all_embeddings` returns
-  (`thumbnails.IMAGE_SUFFIXES`, matching the default image globs).
+  (`thumbnails.IMAGE_SUFFIXES`, which extends the default image globs with `gif`).
 - Each image is downscaled with Pillow to `thumbnail_size` on its longest edge and
   embedded as a base64 WebP `data:` URI in the trace's `customdata`, so the map stays a
   single self-contained file. Plotly escapes the `/` in that URI when it serialises the
   figure; the browser decodes it back.
 - The card is positioned from the hovered point's pixel coordinates and clamped inside the
   plot pane. Points that are not images show only the info lines.
-- Cost is small next to the embedded plotly.js: measured at about 2.8 KB per image at
-  160 px over a real photo set, so a few hundred KB for a typical folder and under 3 MB
-  for a thousand images, against a ~5 MB baseline.
+- Cost is small next to the embedded plotly.js: a local photo set measured about 2.8 KB
+  per image at 160 px, so a few hundred KB for a typical folder and under 3 MB for a
+  thousand images, against a ~5 MB baseline.
 - A missing or unreadable image is logged and simply loses its thumbnail; the map is still
   written. `visualization.thumbnails = false` skips thumbnail generation entirely, and a
   text-only corpus is unchanged.
@@ -167,9 +167,9 @@ a text annotation at the centroid of its points, with an arrow:
  "bgcolor": "rgba(255,255,255,0.8)", "borderpad": 4}
 ```
 
-The threshold exists because a corpus can produce dozens of topics: on the reference
-corpus, 85 topics drop from 85 overlapping labels to 15 without the small topics losing
-anything, since they remain visible, hoverable, and togglable in the side panel. Set
+The threshold exists because a corpus can produce dozens of topics: one local run went
+from 85 overlapping labels to 15 without the small topics losing anything, since they
+remain visible, hoverable, and togglable in the side panel. Set
 `min_label_size = 0` to label every topic, or a very large value to label none.
 
 ### Colors
@@ -198,8 +198,8 @@ titles are hidden because the projection has no interpretable units.
 
 `plotly.io.to_html(..., full_html=False, include_plotlyjs=True, div_id="graph")` produces
 the graph fragment, which `render_html` embeds in the page template. Plotly.js is
-embedded, so the file opens offline with no CDN, no server, and no Python. Current size:
-about 5 MB, dominated by the bundled Plotly.js library.
+embedded, so the file opens offline with no CDN, no server, and no Python. A local map
+was about 5 MB, dominated by the bundled Plotly.js library.
 
 The path is `visualization.output` from `config.toml`, or `--output` on the command line;
 it is expanded and resolved to an absolute path before writing. Open it with:
@@ -209,8 +209,9 @@ xdg-open topic_map.html      # Linux
 open topic_map.html          # macOS
 ```
 
-Beyond the panel controls, the Plotly modebar still offers pan, zoom, box select and
-download-as-PNG, and `scrollZoom` is enabled.
+Beyond the panel controls, the Plotly modebar still offers pan, zoom, autoscale/reset and
+download-as-PNG, and `scrollZoom` is enabled. Lasso and box select are removed in
+`render_html()`.
 
 ## Rebuilding
 
