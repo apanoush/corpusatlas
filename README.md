@@ -30,7 +30,7 @@ uv run --no-default-groups --group dev --group torch-cuda corpus-atlas run
 Or make it the default on your machine by changing `default-groups` in `pyproject.toml`
 to `["dev", "torch-cuda"]` and running `uv sync`. Then set `device = "cuda"` (or
 `"mps"` on Apple silicon) in `config.toml`. See
-[doc/configuration.md](doc/configuration.md#using-a-gpu) for details.
+[docs/configuration.md](docs/configuration.md#using-a-gpu) for details.
 
 ## Quick start
 
@@ -76,7 +76,7 @@ Subsequent runs only re-embed documents whose extracted text changed (CRC32 comp
 | `profiles` | list configured profiles |
 | `inspect` | show the text one file contributes after preprocessing |
 
-Full flag reference in [doc/cli.md](doc/cli.md).
+Full flag reference in [docs/cli.md](docs/cli.md).
 
 ## Configuration
 
@@ -86,7 +86,7 @@ a user-created `config.toml` in the current directory. The repository ships a ru
 split example in `examples/config/`. Every key is optional and falls back to a default,
 and `$VAR` / `~` in paths are expanded. Named profiles for several corpora can be
 declared inline under `[profiles.<name>]` or as `<name>.toml` files in a `profiles/`
-directory next to the config. See [doc/configuration.md](doc/configuration.md) for the
+directory next to the config. See [docs/configuration.md](docs/configuration.md) for the
 complete reference, and run `uv run corpus-atlas info` to see the values in effect.
 
 ### Image corpora
@@ -95,23 +95,23 @@ A profile can embed pictures instead of text. Setting `embedding.modality = "ima
 `extract` caption each image and `embed` store CLIP image vectors, while topic keywords
 and labels come from the captions. Search becomes cross-modal: a text query (French or
 English) retrieves the images nearest to it. See
-[doc/profiles.md](doc/profiles.md#image-profiles) for the `art_references` example.
+[docs/profiles.md](docs/profiles.md#image-profiles) for the `art_references` example.
 
 ## Documentation
 
 | Page | |
 |---|---|
-| [doc/index.md](doc/index.md) | overview and pipeline diagram |
-| [doc/architecture.md](doc/architecture.md) | modules, data flow, design decisions and alternatives |
-| [doc/cli.md](doc/cli.md) | command and flag reference |
-| [doc/configuration.md](doc/configuration.md) | every `config.toml` key |
-| [doc/profiles.md](doc/profiles.md) | named per-corpus overrides, inline or as files |
-| [doc/sources.md](doc/sources.md) | directory scan or an external file-information database |
-| [doc/preprocessing.md](doc/preprocessing.md) | declarative cleanup rules applied before embedding |
-| [doc/database.md](doc/database.md) | SQLite schema, caching, invalidation, maintenance |
-| [doc/topic-modeling.md](doc/topic-modeling.md) | HDBSCAN, keywords, stopwords, LLM labels, tuning |
-| [doc/retrieval.md](doc/retrieval.md) | semantic search and similarity over the same embeddings |
-| [doc/visualization.md](doc/visualization.md) | UMAP projection and the Plotly figure |
+| [docs/index.md](docs/index.md) | overview and pipeline diagram |
+| [docs/architecture.md](docs/architecture.md) | modules, data flow, design decisions and alternatives |
+| [docs/cli.md](docs/cli.md) | command and flag reference |
+| [docs/configuration.md](docs/configuration.md) | every `config.toml` key |
+| [docs/profiles.md](docs/profiles.md) | named per-corpus overrides, inline or as files |
+| [docs/sources.md](docs/sources.md) | directory scan or an external file-information database |
+| [docs/preprocessing.md](docs/preprocessing.md) | declarative cleanup rules applied before embedding |
+| [docs/database.md](docs/database.md) | SQLite schema, caching, invalidation, maintenance |
+| [docs/topic-modeling.md](docs/topic-modeling.md) | HDBSCAN, keywords, stopwords, LLM labels, tuning |
+| [docs/retrieval.md](docs/retrieval.md) | semantic search and similarity over the same embeddings |
+| [docs/visualization.md](docs/visualization.md) | UMAP projection and the Plotly figure |
 
 ## Project layout
 
@@ -120,7 +120,7 @@ src/corpus_atlas/      the library: config, db, source, extractor, preprocess,
                        captioner, embedder, topic_modeler, retrieval, visualize,
                        thumbnails, and the main.py CLI
 examples/config/       split configuration example (defaults + profiles/)
-doc/                   documentation
+docs/                   documentation
 tests/                 pytest suite for config, DB, preprocessing, sources,
                        retrieval, topic modeling, thumbnails, startup, visualization
 ```
@@ -144,4 +144,4 @@ The pipeline caches aggressively so that reruns are cheap:
 
 Only the first two steps write anything. Topic modeling, the map, and retrieval are all
 read-only consumers of the cache, so the tool is cheap to extend: one embedding pass
-serves every feature. See [doc/architecture.md](doc/architecture.md) for the trade-offs.
+serves every feature. See [docs/architecture.md](docs/architecture.md) for the trade-offs.

@@ -22,4 +22,4 @@ Paths use `~/...`, so they are illustrative rather than runnable as-is.
 The default `profiles_dir` is the `profiles/` directory next to the configuration file, so
 no `profiles_dir` key is needed here. To add a corpus, drop `<name>.toml` in `profiles/`
 and select it with `-p <name>`; it inherits everything it does not set from `config.toml`.
-See [doc/profiles.md](../../doc/profiles.md).
+See [docs/profiles.md](../../docs/profiles.md).
