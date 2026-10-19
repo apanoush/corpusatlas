@@ -1,0 +1,18 @@
+# The `art_references` profile: a folder of images.
+#
+# The filename stem is the profile name, so this is selected with `-p art_references`.
+# It holds only what differs from the shared defaults in ../config.toml. Each image is
+# captioned with BLIP into `content_text` so the keyword and label stages work unchanged,
+# and embedded with CLIP for clustering, the map, and search. The database and map derive
+# to corpus_atlas_art_references.db and topic_map_art_references.html. `text_model` is the
+# CLIP text tower aligned to the image embeddings; it embeds search queries.
+# See doc/profiles.md.
+
+[paths]
+directories = ["~/art_references"]
+patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.tiff", "*.tif", "*.bmp"]
+
+[embedding]
+modality = "image"
+model = "clip-ViT-B-32"
+text_model = "sentence-transformers/clip-ViT-B-32-multilingual-v1"

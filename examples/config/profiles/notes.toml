@@ -1,0 +1,16 @@
+# The `notes` profile: a folder of Markdown notes, selected with
+# `-p notes`. Only what differs from ../config.toml is set here.
+
+[paths]
+# The notes themselves, not the whole tree, which would follow an attachments symlink.
+directories = ["~/notes/src"]
+patterns = ["*.md"]
+db_path = "~/notes/assets/corpus_atlas.db"
+
+[preprocess]
+# The Markdown extractor already removes YAML frontmatter before preprocessing sees the
+# text, so this is a no-op today; kept explicit as a safety net should that change.
+steps = [{ op = "strip_frontmatter" }]
+
+[visualization]
+output = "~/notes/assets/notes_map.html"

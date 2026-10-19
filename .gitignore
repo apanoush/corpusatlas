@@ -1,0 +1,9 @@
+todo.md
+*.pyc
+__pycache__/
+data
+topic_map.html
+agent_artifacts
+corpus_atlas_*.db*
+
+old/

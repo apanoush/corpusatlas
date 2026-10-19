@@ -1,0 +1,81 @@
+[project]
+name = "corpus-atlas"
+version = "0.1.0"
+description = "Extract text, compute embeddings, cluster with HDBSCAN, and visualize topics in a 2D latent space."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "sentence-transformers[image]>=3.0",
+    "transformers>=4.40",
+    "pymupdf>=1.24",
+    "beautifulsoup4>=4.12",
+    "typer>=0.15",
+    "rich>=13.0",
+    "plotly>=5.0",
+    "numpy>=1.26",
+    "umap-learn>=0.5.7",
+    "scikit-learn>=1.5",
+    "hdbscan>=0.8",
+    "lxml>=5.0",
+    "platformdirs>=4.12.2",
+]
+
+[project.scripts]
+corpus-atlas = "corpus_atlas.main:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/corpus_atlas"]
+
+# torch and torchvision live in the dependency groups below, not in [project].dependencies.
+# A base dependency and an extra/group requirement for the same package cannot have
+# different sources: uv rejects that with "conflicting indexes for package torch". The
+# torch-cpu group is a default group, so `uv sync` and `uv run` install the CPU build on
+# every platform; the torch-cuda group installs the CUDA build instead. To change the CUDA
+# version, edit the pytorch-cu126 URL and the index name in both sources below.
+[tool.uv]
+default-groups = ["dev", "torch-cpu"]
+conflicts = [
+    [{ group = "torch-cpu" }, { group = "torch-cuda" }],
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", group = "torch-cpu" },
+    { index = "pytorch-cu126", group = "torch-cuda" },
+]
+torchvision = [
+    { index = "pytorch-cpu", group = "torch-cpu" },
+    { index = "pytorch-cu126", group = "torch-cuda" },
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+torch-cpu = [
+    "torch>=2.0",
+    "torchvision>=0.28.0",
+]
+torch-cuda = [
+    "torch>=2.0",
+    "torchvision>=0.28.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+

@@ -1,0 +1,46 @@
+# Example configuration: shared defaults plus profile files.
+#
+# This file holds the settings every corpus shares. Named profiles live as separate
+# `<name>.toml` files in the `profiles/` directory next to this file (the default of
+# `profiles_dir`), so this stays small however many corpora you add.
+#
+#   uv run corpus-atlas profiles -c examples/config/config.toml
+#   uv run corpus-atlas run -p papers -c examples/config/config.toml
+#
+# See doc/configuration.md for every key and doc/profiles.md for the split layout.
+
+[paths]
+directories = ["data"]
+patterns = ["*.pdf", "*.html", "*.md"]
+recursive = true
+db_path = "corpus_atlas.db"
+
+[embedding]
+model = "all-MiniLM-L6-v2"
+batch_size = 32
+device = "cpu"
+
+[topic_modeling]
+min_topic_size = 5
+min_samples = 1
+cluster_selection_method = "eom"
+n_neighbors = 15
+n_components = 5
+umap_metric = "cosine"
+umap_random_state = 42
+extra_stopwords = []
+
+[llm]
+provider = "huggingface"
+model_name = "Qwen/Qwen2.5-0.5B-Instruct"
+device = "cpu"
+cache_dir = ""
+
+[visualization]
+output = "topic_map.html"
+min_label_size = 15
+# Embed a small preview of each image document so hovering its point shows a thumbnail.
+# Only affects corpora that contain image files. thumbnail_size is the longest edge in
+# pixels of the embedded WebP preview.
+thumbnails = true
+thumbnail_size = 160

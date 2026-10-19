@@ -1,0 +1,27 @@
+# The `papers` profile: a PDF corpus whose file list comes from an external catalogue
+# database rather than a directory scan. Selected with `-p papers`. Only what differs from
+# ../config.toml is set here. See doc/sources.md and doc/preprocessing.md.
+
+[paths]
+# Root of the paper tree; also what relative source paths resolve against.
+directories = ["~/papers"]
+patterns = ["*.pdf"]
+# corpus-atlas's own extraction/embedding cache.
+db_path = "~/papers/assets/corpus_atlas.db"
+
+[source]
+# Read the file list from the catalogue instead of scanning directories.
+kind = "database"
+db_path = "~/papers/assets/biblio.db"
+table = "papers"
+path_field = "path"                 # relative to the directory above
+title_field = "title"
+paths = "relative"
+info_fields = ["category", "venue", "year", "doi", "arxiv_id"]
+
+[preprocess]
+# Reduce each PDF to its abstract; keep the full text when no abstract is found.
+steps = [{ op = "keep_abstract", on_missing = "keep" }]
+
+[visualization]
+output = "~/papers/assets/papers_map.html"
