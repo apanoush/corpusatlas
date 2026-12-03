@@ -1,13 +1,14 @@
-# Example configuration: shared defaults plus profile files.
+# corpusatlas configuration.
 #
-# This file holds the settings every corpus shares. Named profiles live as separate
-# `<name>.toml` files in the `profiles/` directory next to this file (the default of
-# `profiles_dir`), so this stays small however many corpora you add.
+# Every key is optional: a missing key falls back to the default shown here. Paths may
+# use ~ and $VAR. Run `corpusatlas info` to see the values actually in effect.
 #
-#   uv run corpusatlas profiles -c examples/config/config.toml
-#   uv run corpusatlas run -p papers -c examples/config/config.toml
+# Reference: https://github.com/apanoush/corpus-atlas/blob/main/docs/configuration.md
+# Named profiles: https://github.com/apanoush/corpus-atlas/blob/main/docs/profiles.md
 #
-# See doc/configuration.md for every key and doc/profiles.md for the split layout.
+# Named profiles can also live as `<name>.toml` files in the `profiles/` directory next
+# to this file, and are selected with -p/--profile. The repository ships a split example
+# under examples/config/ that shows the layout.
 
 [paths]
 directories = ["data"]

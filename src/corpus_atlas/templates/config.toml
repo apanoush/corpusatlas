@@ -1,0 +1,47 @@
+# corpusatlas configuration.
+#
+# Every key is optional: a missing key falls back to the default shown here. Paths may
+# use ~ and $VAR. Run `corpusatlas info` to see the values actually in effect.
+#
+# Reference: https://github.com/apanoush/corpus-atlas/blob/main/docs/configuration.md
+# Named profiles: https://github.com/apanoush/corpus-atlas/blob/main/docs/profiles.md
+#
+# Named profiles can also live as `<name>.toml` files in the `profiles/` directory next
+# to this file, and are selected with -p/--profile. The repository ships a split example
+# under examples/config/ that shows the layout.
+
+[paths]
+directories = ["data"]
+patterns = ["*.pdf", "*.html", "*.md"]
+recursive = true
+db_path = "corpus_atlas.db"
+
+[embedding]
+model = "all-MiniLM-L6-v2"
+batch_size = 32
+device = "cpu"
+
+[topic_modeling]
+min_topic_size = 5
+min_samples = 1
+cluster_selection_method = "eom"
+n_neighbors = 15
+n_components = 5
+umap_metric = "cosine"
+umap_random_state = 42
+extra_stopwords = []
+
+[llm]
+provider = "huggingface"
+model_name = "Qwen/Qwen2.5-0.5B-Instruct"
+device = "cpu"
+cache_dir = ""
+
+[visualization]
+output = "topic_map.html"
+min_label_size = 15
+# Embed a small preview of each image document so hovering its point shows a thumbnail.
+# Only affects corpora that contain image files. thumbnail_size is the longest edge in
+# pixels of the embedded WebP preview.
+thumbnails = true
+thumbnail_size = 160

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+from importlib.resources import files
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Optional
 
@@ -22,6 +24,7 @@ from corpus_atlas.config import (
     list_profiles,
     load_config,
     resolve_config_path,
+    user_config_path,
 )
 from corpus_atlas.db import Database
 from corpus_atlas.retrieval import Hit, rank
@@ -61,6 +64,21 @@ def _collect_documents(config: Config) -> list[SourceDocument]:
         raise typer.Exit(1) from exc
 
 
+def _require_image_deps() -> None:
+    """Exit with an install hint when the optional image dependencies are missing.
+
+    Image corpora load BLIP and CLIP through transformers, which needs torchvision. The
+    base install deliberately leaves that out, so check before the first model load
+    rather than letting an ImportError surface from three layers down.
+    """
+    if find_spec("torchvision") is not None:
+        return
+    console.print("[red]Image corpora need the optional image dependencies.[/red]")
+    console.print('  pip install "corpusatlas[image]"', markup=False)
+    console.print("  in a checkout: uv sync", markup=False)
+    raise typer.Exit(1)
+
+
 def _run_extraction(
     config: Config,
     db: Database,
@@ -79,6 +97,7 @@ def _run_extraction(
         raise typer.Exit(1) from exc
 
     if image_mode:
+        _require_image_deps()
         from corpus_atlas.captioner import Captioner
 
         captioner = Captioner(
@@ -254,6 +273,8 @@ def _run_image_embedding(
     not from a content hash: the cache is invalidated by the item's ``INSERT OR REPLACE``
     cascading to its embedding row when the file changes.
     """
+    _require_image_deps()
+
     from PIL import Image
 
     from corpus_atlas.embedder import Embedder
@@ -303,6 +324,32 @@ def _run_image_embedding(
 
     console.print(f"[green]Embedding complete: {stored} vectors stored.[/green]")
     return stored
+
+
+@app.command()
+def init_config(
+    path: str = typer.Argument(
+        "", help="Where to write the file (default: the platform config path)"
+    ),
+    force: bool = typer.Option(False, "--force", help="Overwrite an existing file"),
+) -> None:
+    """Write a commented configuration file to start from."""
+    target = Path(path).expanduser() if path else user_config_path()
+    if target.exists() and not force:
+        console.print(
+            f"[red]{target} already exists[/red]; pass --force to overwrite it."
+        )
+        raise typer.Exit(1)
+
+    template = (
+        files("corpus_atlas")
+        .joinpath("templates/config.toml")
+        .read_text(encoding="utf-8")
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(template, encoding="utf-8")
+    console.print(f"[green]Wrote {target}[/green]")
+    console.print("Set [paths].directories, then run: corpusatlas run", markup=False)
 
 
 @app.command()
@@ -857,6 +904,8 @@ def search(
         if config.embedding.modality == "image"
         else model_filter
     )
+    if config.embedding.modality == "image":
+        _require_image_deps()
     embedder = Embedder(query_model, device=config.embedding.device)
     embedder.load()
     query_vector = embedder.embed([query], batch_size=1, show_progress=False)[0]
@@ -1023,6 +1072,9 @@ def inspect(
     if not path.is_file():
         console.print(f"[red]Not a file: {path}[/red]")
         raise typer.Exit(1)
+
+    if config.embedding.modality == "image":
+        _require_image_deps()
 
     try:
         if config.embedding.modality == "image":

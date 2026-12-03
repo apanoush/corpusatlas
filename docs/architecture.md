@@ -157,7 +157,7 @@ Full details, including the caching and invalidation rules, in
 | Package | Purpose |
 |---|---|
 | `sentence-transformers` | embedding model inference (text and, via `[image]`, CLIP images) |
-| `torchvision` + `Pillow` | image decoding and preprocessing for CLIP/BLIP (pulled by `sentence-transformers[image]`) |
+| `torchvision` + `Pillow` | image decoding and preprocessing for CLIP/BLIP (the `image` extra) |
 | `hdbscan` | clustering of the embedding vectors |
 | `scikit-learn` | `TfidfVectorizer` and its English stopword list |
 | `umap-learn` | 2D projection for the map |
@@ -173,6 +173,11 @@ Full details, including the caching and invalidation rules, in
 `[[tool.uv.index]]` entries), selected by dependency group: `torch-cpu` is a default group
 so `uv sync` installs the CPU build, and `torch-cuda` installs the CUDA build. See
 [0005](decisions/0005-gpu-torch.md).
+
+The image stack is an optional extra rather than a base dependency: `pip install
+corpusatlas[image]` adds `torchvision` and the BLIP/CLIP code paths, while a text-only
+install skips them. An image profile run without the extra exits with an install hint
+instead of an `ImportError` from inside transformers.
 
 ## Key design decisions and alternatives
 

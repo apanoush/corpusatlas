@@ -63,7 +63,7 @@ corpusatlas/
 ├── README.md                  # entry point
 ├── pyproject.toml             # package metadata, dependencies, CLI entry point
 ├── examples/config/           # split config example: defaults + profiles/
-├── doc/                       # this documentation
+├── docs/                      # this documentation
 ├── src/corpus_atlas/          # the library
 └── tests/                     # pytest suite
 ```
@@ -78,6 +78,7 @@ Run the test suite with `uv run pytest`.
 
 ```bash
 uv sync                                      # install dependencies
+uv run corpusatlas init-config               # write the config template
 uv run corpusatlas info                     # inspect DB and effective config
 uv run corpusatlas run                      # full pipeline
 uv run corpusatlas search "graph theory"    # semantic search, no re-clustering

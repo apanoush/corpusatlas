@@ -8,20 +8,51 @@ Built for academic and technical corpora: PDFs, HTML pages, and Markdown notes.
 
 ## Install
 
-Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.12+.
+
+```bash
+pip install corpusatlas
+# or, to keep it out of a project environment:
+uv tool install corpusatlas
+```
+
+Then write a starting configuration (`~/.config/corpusatlas/config.toml` on Linux) and
+point `[paths].directories` at your documents:
+
+```bash
+corpusatlas init-config
+```
+
+Image corpora (BLIP captions and CLIP vectors for a folder of pictures) need the optional
+image stack:
+
+```bash
+pip install "corpusatlas[image]"
+```
+
+On Linux, PyPI's `torch` wheel is the CUDA build and pulls several gigabytes of NVIDIA
+libraries even on a machine without a GPU. Install the CPU build first to avoid that:
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install corpusatlas
+```
+
+### Development install
+
+In a checkout, `uv sync` installs the CPU build of torch and torchvision (the `torch-cpu`
+dependency group, a default group), which also enables image corpora, and the
+`corpusatlas` command:
 
 ```bash
 uv sync
+uv run corpusatlas --help
 ```
-
-This installs the CPU build of torch (the `torch-cpu` dependency group, a default group)
-and the `corpusatlas` command.
 
 For an NVIDIA GPU, install the CUDA build (CUDA 12.6) instead:
 
 ```bash
 uv sync --no-default-groups --group dev --group torch-cuda
-uv run --no-default-groups --group dev --group torch-cuda corpusatlas run
 ```
 
 Or make it the default on your machine by changing `default-groups` in `pyproject.toml`
@@ -32,36 +63,57 @@ to `["dev", "torch-cuda"]` and running `uv sync`. Then set `device = "cuda"` (or
 ## Quick start
 
 ```bash
-# 1. Create a config from the example and point it at your documents
-cp examples/config/config.toml config.toml
-#    edit [paths].directories
+# 1. Write a config and point [paths].directories at your documents
+corpusatlas init-config
 
-# 2. Run the whole pipeline. Pass -c so a personal config cannot shadow this one.
-uv run corpusatlas run -c config.toml
+# 2. Run the whole pipeline
+corpusatlas run
 
 # 3. Open the map
 xdg-open topic_map.html
 ```
 
+The config is auto-discovered, so no flag is needed. Pass `-c path/to/config.toml` to use
+another file, which also keeps a personal config from shadowing a project-local one.
+
 To watch each stage separately:
 
 ```bash
-uv run corpusatlas extract     # files -> corpus_atlas.db
-uv run corpusatlas embed       # texts -> vectors (cached)
-uv run corpusatlas topics      # cluster and label
-uv run corpusatlas words -n 20 # inspect a topic's keywords
-uv run corpusatlas search "graph theory" # semantic search over the corpus
-uv run corpusatlas similar "path/to/note.md" # nearest documents
-uv run corpusatlas info        # DB stats + effective config
+corpusatlas extract       # files -> corpus_atlas.db
+corpusatlas embed         # texts -> vectors (cached)
+corpusatlas topics        # cluster and label
+corpusatlas words -n 20   # inspect a topic's keywords
+corpusatlas search "graph theory"  # semantic search over the corpus
+corpusatlas similar "path/to/note.md"  # nearest documents
+corpusatlas info          # DB stats + effective config
 ```
 
 Subsequent runs only re-embed documents whose extracted text changed (CRC32 comparison).
+In a checkout, prefix the commands with `uv run`.
+
+### Model downloads
+
+Weights are fetched from the Hugging Face Hub on first use and cached. Set `HF_HOME` to
+relocate the cache or to point at a pre-populated one, which is what an offline machine
+needs.
+
+| Stage | Model | Download |
+|---|---|---|
+| text embeddings | `all-MiniLM-L6-v2` | 91 MB |
+| topic labels | `Qwen/Qwen2.5-0.5B-Instruct` | 988 MB |
+| image captions (image corpora) | `Salesforce/blip-image-captioning-base` | 990 MB |
+| image vectors (image corpora) | `clip-ViT-B-32` | 605 MB |
+| image queries (image corpora) | `clip-ViT-B-32-multilingual-v1` | 541 MB |
+
+Pass `--skip-llm` to `run`, `topics` or `visualize` to keep keyword-based labels and skip
+the label model download entirely.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `run` | extract, embed, cluster, visualize |
+| `init-config` | write a commented configuration file |
 | `extract` | scan directories, extract text, store in the DB |
 | `embed` | compute embeddings for stored texts |
 | `topics` | cluster and print topic labels |
@@ -84,7 +136,7 @@ split example in `examples/config/`. Every key is optional and falls back to a d
 and `$VAR` / `~` in paths are expanded. Named profiles for several corpora can be
 declared inline under `[profiles.<name>]` or as `<name>.toml` files in a `profiles/`
 directory next to the config. See [docs/configuration.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/configuration.md) for the
-complete reference, and run `uv run corpusatlas info` to see the values in effect.
+complete reference, and run `corpusatlas info` to see the values in effect.
 
 ### Image corpora
 

@@ -3,6 +3,10 @@
 Shared defaults live in `config.toml`; each named profile is its own file in `profiles/`.
 The filename stem is the profile name.
 
+`config.toml` here is identical to the template shipped inside the package (the test suite
+enforces it), which `corpusatlas init-config` writes to the platform config directory for
+users who do not have a checkout.
+
 ```bash
 uv run corpusatlas profiles -c examples/config/config.toml
 uv run corpusatlas info -p papers -c examples/config/config.toml

@@ -1,7 +1,8 @@
 # CLI reference
 
-Entry point: `corpusatlas` (installed by `uv sync`, defined in `pyproject.toml` as
-`corpus_atlas.main:app`). During development, prefix every command with `uv run`.
+Entry point: `corpusatlas` (installed by `pip install corpusatlas`, or by `uv sync` in a
+checkout; defined in `pyproject.toml` as `corpus_atlas.main:app`). During development,
+prefix every command with `uv run`.
 
 ```
 corpusatlas [OPTIONS] COMMAND [ARGS]...
@@ -12,6 +13,7 @@ Global options come from Typer itself: `--help`, `--install-completion`,
 
 | Command | Purpose |
 |---|---|
+| [`init-config`](#init-config) | Write a commented configuration file |
 | [`run`](#run) | Full pipeline: extract, embed, cluster, visualize |
 | [`extract`](#extract) | Scan directories and store extracted text |
 | [`embed`](#embed) | Compute embeddings for stored texts |
@@ -30,6 +32,31 @@ user-created `config.toml` in the current directory; see
 [configuration.md](configuration.md)). Every command except `profiles` also takes
 `-p/--profile` to select a named [profile](profiles.md). All other settings come from that
 file.
+
+## `init-config`
+
+```
+corpusatlas init-config [PATH] [OPTIONS]
+```
+
+Write the commented configuration template, the same file that ships in
+`examples/config/config.toml` and inside the package. Without `PATH` it goes to the
+platform config directory, `~/.config/corpusatlas/config.toml` on Linux, which is step 3
+of [configuration discovery](configuration.md#finding-the-configuration-file).
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `PATH` | TEXT | *(platform config path)* | Where to write the file |
+| `-f, --force` | flag | off | Overwrite an existing file |
+
+Refuses to overwrite an existing file without `--force`, and exits with status 1 if the
+target exists.
+
+```bash
+uv run corpusatlas init-config                     # platform config path
+uv run corpusatlas init-config ./config.toml       # project-local config
+uv run corpusatlas init-config ./config.toml --force
+```
 
 ## `run`
 

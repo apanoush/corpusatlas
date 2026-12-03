@@ -15,13 +15,14 @@ The file is located in this order, first match winning:
 | 1 | `-c/--config PATH` |
 | 2 | `$CORPUSATLAS_CONFIG` |
 | 3 | the platform config directory, `user_config_dir("corpusatlas")/config.toml` (`platformdirs`) |
-| 4 | a user-created `config.toml` in the current directory (start from `examples/config/config.toml`) |
+| 4 | a user-created `config.toml` in the current directory (`corpusatlas init-config` writes one) |
 | 5 | otherwise an error listing the locations searched |
 
 On Linux, step 3 is `$XDG_CONFIG_HOME/corpusatlas/config.toml`, usually
 `~/.config/corpusatlas/config.toml`. Note the precedence is deliberate: a personal
 config in the platform directory wins over a project-local `config.toml`. To use the
-local file on purpose, pass `-c config.toml` or `-c examples/config/config.toml`.
+local file on purpose, pass `-c config.toml`. `corpusatlas init-config` writes the
+commented template to the platform path, or to the path given as its argument.
 
 ## Rules
 
