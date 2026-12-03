@@ -5,7 +5,7 @@ A profile's documents come either from scanning its directories (``source.kind =
 "database"``). Both are normalised to :class:`SourceDocument`, so the extraction stage
 does not care where the paths came from.
 
-The external database is opened read-only: corpus-atlas must never write to a database it
+The external database is opened read-only: corpusatlas must never write to a database it
 does not own.
 """
 

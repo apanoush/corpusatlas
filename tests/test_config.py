@@ -360,7 +360,7 @@ class TestExpandPath:
 class TestResolveConfigPath:
     def _isolate(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
-        monkeypatch.delenv("CORPUS_ATLAS_CONFIG", raising=False)
+        monkeypatch.delenv("CORPUSATLAS_CONFIG", raising=False)
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
 
     def test_explicit_path_wins(self, tmp_path, monkeypatch):
@@ -370,7 +370,7 @@ class TestResolveConfigPath:
 
     def test_environment_variable(self, tmp_path, monkeypatch):
         self._isolate(monkeypatch, tmp_path)
-        monkeypatch.setenv("CORPUS_ATLAS_CONFIG", str(tmp_path / "env.toml"))
+        monkeypatch.setenv("CORPUSATLAS_CONFIG", str(tmp_path / "env.toml"))
 
         assert resolve_config_path() == tmp_path / "env.toml"
 
@@ -407,7 +407,7 @@ class TestResolveConfigPath:
 
     def test_user_config_path_is_under_the_app_name(self):
         assert user_config_path().name == "config.toml"
-        assert user_config_path().parent.name == "corpus-atlas"
+        assert user_config_path().parent.name == "corpusatlas"
 
 
 IMAGE_PROFILE = """\

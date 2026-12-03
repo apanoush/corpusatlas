@@ -13,13 +13,13 @@ The file is located in this order, first match winning:
 | Order | Source |
 |---|---|
 | 1 | `-c/--config PATH` |
-| 2 | `$CORPUS_ATLAS_CONFIG` |
-| 3 | the platform config directory, `user_config_dir("corpus-atlas")/config.toml` (`platformdirs`) |
+| 2 | `$CORPUSATLAS_CONFIG` |
+| 3 | the platform config directory, `user_config_dir("corpusatlas")/config.toml` (`platformdirs`) |
 | 4 | a user-created `config.toml` in the current directory (start from `examples/config/config.toml`) |
 | 5 | otherwise an error listing the locations searched |
 
-On Linux, step 3 is `$XDG_CONFIG_HOME/corpus-atlas/config.toml`, usually
-`~/.config/corpus-atlas/config.toml`. Note the precedence is deliberate: a personal
+On Linux, step 3 is `$XDG_CONFIG_HOME/corpusatlas/config.toml`, usually
+`~/.config/corpusatlas/config.toml`. Note the precedence is deliberate: a personal
 config in the platform directory wins over a project-local `config.toml`. To use the
 local file on purpose, pass `-c config.toml` or `-c examples/config/config.toml`.
 
@@ -34,7 +34,7 @@ local file on purpose, pass `-c config.toml` or `-c examples/config/config.toml`
 - **A missing file is an error.** `load_config()` opens the path directly and raises if it
   does not exist; when no file is discovered at all, the error lists the locations tried.
 - **Unknown keys are ignored.** There is no schema validation, so a typo silently leaves
-  the default in place. Run `corpus-atlas info` to see the effective values.
+  the default in place. Run `corpusatlas info` to see the effective values.
 - **CLI flags win over the file** for `embedding.model` (`-m`) and the visualization
   output path (`-o`).
 - **Profile merges are deep, per key; lists replace.** An unknown profile is an error
@@ -114,7 +114,7 @@ the `image-to-text` pipeline.
 
 `n_components` is a leftover from the earlier BERTopic design, where it set the UMAP
 output dimension fed to HDBSCAN. Clustering now runs on the raw embeddings, so this key
-is only echoed back by `corpus-atlas info` and otherwise has no effect. It is kept for
+is only echoed back by `corpusatlas info` and otherwise has no effect. It is kept for
 now rather than silently removed from existing config files.
 
 `umap_metric`, `umap_random_state`, and `n_neighbors` configure the *visualization*
@@ -144,7 +144,7 @@ wrapped so that a model that fails to load or generate falls back to keyword lab
 logs a warning instead of aborting the run.
 
 `provider` is decorative: only the HuggingFace `text-generation` pipeline is
-implemented, regardless of its value. It appears in `corpus-atlas info` and nothing
+implemented, regardless of its value. It appears in `corpusatlas info` and nothing
 else.
 
 `device` is mapped at `topic_modeler.py`: `"cpu"` becomes transformers' `-1` sentinel, and
@@ -232,7 +232,7 @@ Install and run on an NVIDIA machine:
 
 ```bash
 uv sync --no-default-groups --group dev --group torch-cuda
-uv run --no-default-groups --group dev --group torch-cuda corpus-atlas run -p art_references
+uv run --no-default-groups --group dev --group torch-cuda corpusatlas run -p art_references
 ```
 
 To make CUDA your default, change `default-groups` in `pyproject.toml` and re-sync:

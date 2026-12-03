@@ -1,6 +1,6 @@
-# corpus-atlas documentation
+# corpusatlas documentation
 
-`corpus-atlas` extracts text from a folder of documents, embeds each document with a
+`corpusatlas` extracts text from a folder of documents, embeds each document with a
 sentence-transformer, and then reuses those cached embeddings for several tasks: it
 clusters them into topics, labels each topic, renders an interactive 2D map, and answers
 semantic search and similarity queries.
@@ -59,7 +59,7 @@ first expensive step and is skipped entirely when the cache is warm.
 ## Repository layout
 
 ```
-corpus-atlas/
+corpusatlas/
 ├── README.md                  # entry point
 ├── pyproject.toml             # package metadata, dependencies, CLI entry point
 ├── examples/config/           # split config example: defaults + profiles/
@@ -78,9 +78,9 @@ Run the test suite with `uv run pytest`.
 
 ```bash
 uv sync                                      # install dependencies
-uv run corpus-atlas info                     # inspect DB and effective config
-uv run corpus-atlas run                      # full pipeline
-uv run corpus-atlas search "graph theory"    # semantic search, no re-clustering
+uv run corpusatlas info                     # inspect DB and effective config
+uv run corpusatlas run                      # full pipeline
+uv run corpusatlas search "graph theory"    # semantic search, no re-clustering
 ```
 
 Open `topic_map.html` in a browser when `run` finishes. See [cli.md](cli.md) for the

@@ -32,12 +32,12 @@ db_path = "~/notes/notes.db"
 ```
 
 ```bash
-uv run corpus-atlas profiles                 # list them
-uv run corpus-atlas extract --help           # shared options, including -p
-uv run corpus-atlas extract -p papers
-uv run corpus-atlas run -p papers
-uv run corpus-atlas info -p papers
-uv run corpus-atlas search "widget deformation" -p papers
+uv run corpusatlas profiles                 # list them
+uv run corpusatlas extract --help           # shared options, including -p
+uv run corpusatlas extract -p papers
+uv run corpusatlas run -p papers
+uv run corpusatlas info -p papers
+uv run corpusatlas search "widget deformation" -p papers
 ```
 
 ## Profiles as files
@@ -118,8 +118,8 @@ Everything else is unchanged: the same `-p/--profile` selection, the same derive
 database and map names, and the same `run` -> `topics` -> `visualize` flow.
 
 ```bash
-uv run corpus-atlas run -p art_references
-uv run corpus-atlas search "un paysage de montagne au coucher du soleil" -p art_references
+uv run corpusatlas run -p art_references
+uv run corpusatlas search "un paysage de montagne au coucher du soleil" -p art_references
 ```
 
 ## Databases and maps never collide
@@ -150,7 +150,7 @@ profile never re-embeds anything by itself.
 ## Inspecting one profile
 
 ```bash
-uv run corpus-atlas profiles                       # name, directories, resolved database
-uv run corpus-atlas info -p papers                 # active profile, DB, counts, config
-uv run corpus-atlas inspect FILE -p papers         # text one file contributes after preprocessing
+uv run corpusatlas profiles                       # name, directories, resolved database
+uv run corpusatlas info -p papers                 # active profile, DB, counts, config
+uv run corpusatlas inspect FILE -p papers         # text one file contributes after preprocessing
 ```

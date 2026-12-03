@@ -6,7 +6,7 @@
 # Root of the paper tree; also what relative source paths resolve against.
 directories = ["~/papers"]
 patterns = ["*.pdf"]
-# corpus-atlas's own extraction/embedding cache.
+# corpusatlas's own extraction/embedding cache.
 db_path = "~/papers/assets/corpus_atlas.db"
 
 [source]

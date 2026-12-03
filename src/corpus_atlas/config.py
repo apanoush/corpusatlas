@@ -15,7 +15,7 @@ from corpus_atlas.thumbnails import DEFAULT_MAX_EDGE
 IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 #: Application name used for the platform config directory.
-APP_NAME = "corpus-atlas"
+APP_NAME = "corpusatlas"
 
 #: Accepted values for `embedding.modality`: what the embedder consumes.
 MODALITIES = ("text", "image")
@@ -173,7 +173,7 @@ def profiles_directory(path: str | Path, raw: dict[str, Any]) -> Path:
     """The directory holding profile files, resolved from ``profiles_dir``.
 
     Defaults to a ``profiles/`` directory next to the configuration file, so the normal
-    personal config reads ``~/.config/corpus-atlas/profiles/`` and a ``-c ./config.toml``
+    personal config reads ``~/.config/corpusatlas/profiles/`` and a ``-c ./config.toml``
     dev config reads ``./profiles/``. A configured value that is relative resolves against
     the configuration file's directory rather than the process working directory.
     """
@@ -239,8 +239,8 @@ def list_profiles(path: str | Path) -> list[str]:
 def user_config_path() -> Path:
     """The platform configuration file for this application.
 
-    On Linux this is ``$XDG_CONFIG_HOME/corpus-atlas/config.toml`` (usually
-    ``~/.config/corpus-atlas/config.toml``).
+    On Linux this is ``$XDG_CONFIG_HOME/corpusatlas/config.toml`` (usually
+    ``~/.config/corpusatlas/config.toml``).
     """
     return Path(platformdirs.user_config_dir(APP_NAME)) / "config.toml"
 
@@ -248,14 +248,14 @@ def user_config_path() -> Path:
 def resolve_config_path(explicit: str = "") -> Path:
     """Find the configuration file to use.
 
-    Precedence: the explicit ``--config`` value, then ``$CORPUS_ATLAS_CONFIG``, then the
+    Precedence: the explicit ``--config`` value, then ``$CORPUSATLAS_CONFIG``, then the
     platform configuration directory, then ``./config.toml``. An unknown path is not
     validated here; :func:`load_config` reports a missing file.
     """
     if explicit:
         return expand_path(explicit).resolve()
 
-    from_env = os.environ.get("CORPUS_ATLAS_CONFIG")
+    from_env = os.environ.get("CORPUSATLAS_CONFIG")
     if from_env:
         return expand_path(from_env).resolve()
 
@@ -266,7 +266,7 @@ def resolve_config_path(explicit: str = "") -> Path:
 
     searched = ", ".join(str(candidate) for candidate in candidates)
     raise ConfigError(
-        "no configuration file found; pass --config PATH, set CORPUS_ATLAS_CONFIG, "
+        "no configuration file found; pass --config PATH, set CORPUSATLAS_CONFIG, "
         f"or create one of: {searched}"
     )
 

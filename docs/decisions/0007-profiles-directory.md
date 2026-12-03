@@ -26,7 +26,7 @@ or versioning, and the merge semantics of 0001 are still wanted.
    and the filename stem is the profile name.
 2. **Default the directory to `profiles/` next to the configuration file.** Resolved from
    the discovered config's directory, so the normal personal config reads
-   `~/.config/corpus-atlas/profiles/` and a `-c examples/config/config.toml` dev config
+   `~/.config/corpusatlas/profiles/` and a `-c examples/config/config.toml` dev config
    reads `examples/config/profiles/`. A new top-level `profiles_dir` key overrides it; a
    relative value resolves against the configuration file's directory.
 3. **Combine inline tables and files**, and make a name declared in both an error rather
@@ -42,7 +42,7 @@ or versioning, and the merge semantics of 0001 are still wanted.
 - Deriving the directory from the configuration file rather than hard-coding the XDG path
   keeps the locality that [0003](0003-config-discovery.md) establishes: whichever config
   wins discovery, its profiles sit beside it. For the everyday personal config this *is*
-  `~/.config/corpus-atlas/profiles/`.
+  `~/.config/corpusatlas/profiles/`.
 - Reusing the existing merge and derivation means the CLI, the `profiles` and `info`
   commands, and the unknown-profile error are unchanged, as is every existing inline
   config.

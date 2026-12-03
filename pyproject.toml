@@ -1,8 +1,29 @@
 [project]
-name = "corpus-atlas"
+name = "corpusatlas"
 version = "0.1.0"
 description = "Extract text, compute embeddings, cluster with HDBSCAN, and visualize topics in a 2D latent space."
 readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "anoush a-p", email = "anoush.azar-pey@epfl.ch" }]
+keywords = [
+    "topic modeling",
+    "embeddings",
+    "semantic search",
+    "clustering",
+    "hdbscan",
+    "umap",
+    "corpus",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Text Processing :: Indexing",
+]
 requires-python = ">=3.12"
 dependencies = [
     "sentence-transformers[image]>=3.0",
@@ -20,8 +41,14 @@ dependencies = [
     "platformdirs>=4.12.2",
 ]
 
+[project.urls]
+Homepage = "https://github.com/apanoush/corpus-atlas"
+Repository = "https://github.com/apanoush/corpus-atlas"
+Issues = "https://github.com/apanoush/corpus-atlas/issues"
+Changelog = "https://github.com/apanoush/corpus-atlas/releases"
+
 [project.scripts]
-corpus-atlas = "corpus_atlas.main:app"
+corpusatlas = "corpus_atlas.main:app"
 
 [build-system]
 requires = ["hatchling"]
@@ -29,6 +56,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/corpus_atlas"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["uv.lock"]
 
 # torch and torchvision live in the dependency groups below, not in [project].dependencies.
 # A base dependency and an extra/group requirement for the same package cannot have

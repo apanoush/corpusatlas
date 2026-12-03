@@ -10,7 +10,7 @@ that already maintains a catalogue of its files, such as a bibliography manager,
 have to duplicate that catalogue as a folder tree, and could not carry per-file
 information (authors, year, venue) through to topics, search and the map.
 
-The consumer is also not always Python: a host that embeds corpus-atlas cannot pass it a
+The consumer is also not always Python: a host that embeds corpusatlas cannot pass it a
 callable, so anything it configures has to be data.
 
 ## Decision
@@ -49,7 +49,7 @@ The external database is opened read-only.
   a file) but adds an export step and a second artefact to keep in sync. Not rejected,
   just deferred; it would be a third `kind`.
 - **Reading document text from the source database too.** Rejected: PDF and HTML
-  extraction quality is the reason corpus-atlas reads files itself.
+  extraction quality is the reason corpusatlas reads files itself.
 - **One real column per `info_field`.** Rejected in favour of JSON: dynamic columns mean a
   schema migration whenever the source changes.
 - **A stable `id_field` and an `items.external_id` column.** Rejected for now: the file
@@ -62,7 +62,7 @@ The external database is opened read-only.
 - `metadata` is a JSON blob, so it is not directly queryable with plain SQL column
   predicates; SQLite's JSON1 functions are needed for that.
 - `paths = "relative"` constrains the profile to exactly one directory.
-- The source database is read-only, so corpus-atlas can never be the writer of record for
+- The source database is read-only, so corpusatlas can never be the writer of record for
   a catalogue it reads.
 - Metadata is refreshed even when the extracted text is unchanged, so a corrected field
   propagates without re-embedding; this is a `UPDATE` rather than a full re-insert.

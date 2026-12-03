@@ -102,7 +102,7 @@ Abstract extraction is heuristic: PDF text extraction is lossy and headings vary
 database:
 
 ```bash
-uv run corpus-atlas inspect ~/papers/smith2024.pdf -p papers
+uv run corpusatlas inspect ~/papers/smith2024.pdf -p papers
 ```
 
 ```

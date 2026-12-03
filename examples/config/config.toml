@@ -4,8 +4,8 @@
 # `<name>.toml` files in the `profiles/` directory next to this file (the default of
 # `profiles_dir`), so this stays small however many corpora you add.
 #
-#   uv run corpus-atlas profiles -c examples/config/config.toml
-#   uv run corpus-atlas run -p papers -c examples/config/config.toml
+#   uv run corpusatlas profiles -c examples/config/config.toml
+#   uv run corpusatlas run -p papers -c examples/config/config.toml
 #
 # See doc/configuration.md for every key and doc/profiles.md for the split layout.
 

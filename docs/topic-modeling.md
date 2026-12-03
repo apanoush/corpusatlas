@@ -248,7 +248,7 @@ prominent cluster at each level; `leaf` descends to the smallest stable clusters
 usually yields more topics with tighter membership.
 
 `min_topic_size` and `min_samples` are read from `config.toml` on every run, so tuning is
-a loop of "edit the file, run `corpus-atlas topics`" with no cache invalidation cost:
+a loop of "edit the file, run `corpusatlas topics`" with no cache invalidation cost:
 clustering does not write to the database.
 
 ### Reference run
@@ -269,14 +269,14 @@ demands a dense region before claiming a document, and most of that corpus is
 heterogeneous notes. If that share is too high for your use, `min_topic_size` is the
 first knob to lower; if topics are too fragmented, raise it. See the table above.
 
-Run `corpus-atlas topics` to see the actual count and sizes for your own parameters.
+Run `corpusatlas topics` to see the actual count and sizes for your own parameters.
 
 ## Debugging a run
 
 ```bash
-uv run corpus-atlas topics                 # labels + sizes + top keywords
-uv run corpus-atlas words -n 20            # deeper keyword list per topic
-uv run corpus-atlas words -t 3             # one topic, ranked table
-uv run corpus-atlas topics --skip-llm      # keywords only, no model download
-uv run corpus-atlas topics -o t.json       # inspect/patch labels offline
+uv run corpusatlas topics                 # labels + sizes + top keywords
+uv run corpusatlas words -n 20            # deeper keyword list per topic
+uv run corpusatlas words -t 3             # one topic, ranked table
+uv run corpusatlas topics --skip-llm      # keywords only, no model download
+uv run corpusatlas topics -o t.json       # inspect/patch labels offline
 ```

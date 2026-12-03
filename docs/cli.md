@@ -1,10 +1,10 @@
 # CLI reference
 
-Entry point: `corpus-atlas` (installed by `uv sync`, defined in `pyproject.toml` as
+Entry point: `corpusatlas` (installed by `uv sync`, defined in `pyproject.toml` as
 `corpus_atlas.main:app`). During development, prefix every command with `uv run`.
 
 ```
-corpus-atlas [OPTIONS] COMMAND [ARGS]...
+corpusatlas [OPTIONS] COMMAND [ARGS]...
 ```
 
 Global options come from Typer itself: `--help`, `--install-completion`,
@@ -25,7 +25,7 @@ Global options come from Typer itself: `--help`, `--install-completion`,
 | [`inspect`](#inspect) | Show the text one file contributes after preprocessing |
 
 Every command takes `-c/--config` pointing at the TOML file to load (when omitted, it is
-auto-discovered: `$CORPUS_ATLAS_CONFIG`, then the platform config directory, then a
+auto-discovered: `$CORPUSATLAS_CONFIG`, then the platform config directory, then a
 user-created `config.toml` in the current directory; see
 [configuration.md](configuration.md)). Every command except `profiles` also takes
 `-p/--profile` to select a named [profile](profiles.md). All other settings come from that
@@ -34,7 +34,7 @@ file.
 ## `run`
 
 ```
-corpus-atlas run [OPTIONS]
+corpusatlas run [OPTIONS]
 ```
 
 Run the full pipeline: extract, embed, topics, visualize.
@@ -51,16 +51,16 @@ Exits with status 1 when no files match the configured patterns, or when no embe
 exist and `--force` was not given.
 
 ```bash
-uv run corpus-atlas run                       # warm cache, everything up to date
-uv run corpus-atlas run --force               # recompute everything
-uv run corpus-atlas run --skip-llm            # keyword-based labels only
-uv run corpus-atlas run -m all-mpnet-base-v2  # different embedding model
+uv run corpusatlas run                       # warm cache, everything up to date
+uv run corpusatlas run --force               # recompute everything
+uv run corpusatlas run --skip-llm            # keyword-based labels only
+uv run corpusatlas run -m all-mpnet-base-v2  # different embedding model
 ```
 
 ## `extract`
 
 ```
-corpus-atlas extract [OPTIONS]
+corpusatlas extract [OPTIONS]
 ```
 
 Scan the profile's source, extract text from each file, apply
@@ -81,7 +81,7 @@ Exits with status 1 when no files match. Prints `N new/updated, M unchanged`.
 ## `embed`
 
 ```
-corpus-atlas embed [OPTIONS]
+corpusatlas embed [OPTIONS]
 ```
 
 Compute embeddings for all extracted texts. Only items whose embedding is missing, was
@@ -100,7 +100,7 @@ Exits with status 1 when the `items` table is empty (run `extract` first).
 ## `topics`
 
 ```
-corpus-atlas topics [OPTIONS]
+corpusatlas topics [OPTIONS]
 ```
 
 Cluster the stored embeddings and print one label per topic in a Rich table with its
@@ -149,7 +149,7 @@ editing labels by hand.
 ## `words`
 
 ```
-corpus-atlas words [OPTIONS]
+corpusatlas words [OPTIONS]
 ```
 
 Print the most representative words per topic, ranked by per-cluster TF-IDF score.
@@ -170,7 +170,7 @@ comparable within a topic but not across topics.
 ## `visualize`
 
 ```
-corpus-atlas visualize [OPTIONS]
+corpusatlas visualize [OPTIONS]
 ```
 
 Cluster the embeddings and write the interactive 2D map.
@@ -195,15 +195,15 @@ Note that clustering still runs: the option overrides *labels* only, not topic
 assignments. Documents are grouped exactly as they would be without the flag.
 
 ```bash
-uv run corpus-atlas topics -o topics.json
+uv run corpusatlas topics -o topics.json
 # edit topics.json labels
-uv run corpus-atlas visualize -j topics.json
+uv run corpusatlas visualize -j topics.json
 ```
 
 ## `search`
 
 ```
-corpus-atlas search QUERY [OPTIONS]
+corpusatlas search QUERY [OPTIONS]
 ```
 
 Embed a text query and rank the stored documents by cosine similarity. Read-only. See
@@ -221,14 +221,14 @@ Embed a text query and rank the stored documents by cosine similarity. Read-only
 Exits with status 1 when no embeddings exist for the requested model.
 
 ```bash
-uv run corpus-atlas search "gradient descent convergence" -k 10
-uv run corpus-atlas search "graph theory" -k 5 --json > hits.json
+uv run corpusatlas search "gradient descent convergence" -k 10
+uv run corpusatlas search "graph theory" -k 5 --json > hits.json
 ```
 
 ## `similar`
 
 ```
-corpus-atlas similar PATH [OPTIONS]
+corpusatlas similar PATH [OPTIONS]
 ```
 
 Find the documents nearest to `PATH`, excluding `PATH` itself. The argument is resolved
@@ -248,14 +248,14 @@ Exits with status 1 when the path is not in the embedding table, or when no embe
 exist for the requested model.
 
 ```bash
-uv run corpus-atlas similar "path/to/note.md" -k 5
-uv run corpus-atlas similar "path/to/note.md" -k 5 --json
+uv run corpusatlas similar "path/to/note.md" -k 5
+uv run corpusatlas similar "path/to/note.md" -k 5 --json
 ```
 
 ## `info`
 
 ```
-corpus-atlas info [OPTIONS]
+corpusatlas info [OPTIONS]
 ```
 
 Print the database path, item and embedding counts, a per-model embedding table, and the
@@ -271,7 +271,7 @@ Read-only: it does not run any pipeline stage.
 ## `profiles`
 
 ```
-corpus-atlas profiles [OPTIONS]
+corpusatlas profiles [OPTIONS]
 ```
 
 List the profiles defined in the configuration file, with each one's directories and
@@ -282,13 +282,13 @@ resolved database path.
 | `-c, --config` | TEXT | *(auto)* | Path to TOML config file; auto-discovered when omitted |
 
 ```bash
-uv run corpus-atlas profiles
+uv run corpusatlas profiles
 ```
 
 ## `inspect`
 
 ```
-corpus-atlas inspect FILE [OPTIONS]
+corpusatlas inspect FILE [OPTIONS]
 ```
 
 Show the text one file contributes after extraction and preprocessing, without touching
@@ -303,7 +303,7 @@ extracted text.
 | `-p, --profile` | TEXT | *(from config)* | Configuration profile to use |
 
 ```bash
-uv run corpus-atlas inspect ~/papers/smith2024.pdf -p papers
+uv run corpusatlas inspect ~/papers/smith2024.pdf -p papers
 ```
 
 Prints the raw and processed character counts and the processed text, or reports that a
@@ -320,24 +320,24 @@ rule dropped the document.
 
 ```bash
 # First run over a new corpus
-uv run corpus-atlas run
+uv run corpusatlas run
 
 # Add 20 documents, re-embed only those
-uv run corpus-atlas extract
-uv run corpus-atlas embed
+uv run corpusatlas extract
+uv run corpusatlas embed
 
 # Try a coarser clustering without touching the cache
 # (edit topic_modeling.min_topic_size in config.toml)
-uv run corpus-atlas topics
-uv run corpus-atlas words -t 3 -n 20
+uv run corpusatlas topics
+uv run corpusatlas words -t 3 -n 20
 
 # Inspect and relabel, then rebuild the map
-uv run corpus-atlas topics -o topics.json
-uv run corpus-atlas visualize -j topics.json -o map.html
+uv run corpusatlas topics -o topics.json
+uv run corpusatlas visualize -j topics.json -o map.html
 
 # Switch to a different embedding model
-uv run corpus-atlas embed -m all-mpnet-base-v2
-uv run corpus-atlas topics -m all-mpnet-base-v2
+uv run corpusatlas embed -m all-mpnet-base-v2
+uv run corpusatlas topics -m all-mpnet-base-v2
 ```
 
 ## Known rough edges

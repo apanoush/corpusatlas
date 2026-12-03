@@ -4,9 +4,9 @@ Shared defaults live in `config.toml`; each named profile is its own file in `pr
 The filename stem is the profile name.
 
 ```bash
-uv run corpus-atlas profiles -c examples/config/config.toml
-uv run corpus-atlas info -p papers -c examples/config/config.toml
-uv run corpus-atlas run -p papers -c examples/config/config.toml
+uv run corpusatlas profiles -c examples/config/config.toml
+uv run corpusatlas info -p papers -c examples/config/config.toml
+uv run corpusatlas run -p papers -c examples/config/config.toml
 ```
 
 Three profiles are included, each showing a different part of the configuration:

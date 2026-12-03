@@ -1,6 +1,6 @@
 # Architecture
 
-High-level architecture of `corpus-atlas`: how the modules fit together, what each stage
+High-level architecture of `corpusatlas`: how the modules fit together, what each stage
 does, and why it was built this way.
 
 ## Pipeline stages
@@ -281,7 +281,7 @@ the contract stays simple: the function always returns three objects, and an
 unclusterable corpus yields an all-outlier result with no topics. The cost is that a
 misconfigured `min_topic_size` now silently produces zero topics instead of a visible
 error, which is why the tuning guidance in
-[topic-modeling.md](topic-modeling.md#tuning) recommends checking `corpus-atlas topics`
+[topic-modeling.md](topic-modeling.md#tuning) recommends checking `corpusatlas topics`
 after a parameter change.
 
 ### 8. One embedding cache, many consumers
@@ -308,7 +308,7 @@ changes to `PRIMARY KEY (item_id, model)` so per-task vectors can coexist; see
 The CLI is the process boundary, and importing it used to pull in the whole native stack:
 `main.py` imported every submodule at module level, and those imported `torch`,
 `transformers`, `umap` (which pulls in numba), `hdbscan`, and `pymupdf` eagerly. That cost
-12.4 s before any command did anything, so `corpus-atlas similar` spent 12 s to do 0.14 s
+12.4 s before any command did anything, so `corpusatlas similar` spent 12 s to do 0.14 s
 of work.
 
 The fix keeps the import graph shallow: `main.py` imports only the light modules

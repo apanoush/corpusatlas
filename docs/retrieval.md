@@ -92,10 +92,10 @@ Scores are comparable across the results of a single query.
 ## Examples
 
 ```bash
-corpus-atlas search "gradient descent convergence" -k 10
-corpus-atlas search "graph theory vertices edges" -k 5 --json > hits.json
-corpus-atlas similar "path/to/note.md" -k 5
-corpus-atlas similar "path/to/note.md" -k 5 --json
+corpusatlas search "gradient descent convergence" -k 10
+corpusatlas search "graph theory vertices edges" -k 5 --json > hits.json
+corpusatlas similar "path/to/note.md" -k 5
+corpusatlas similar "path/to/note.md" -k 5 --json
 ```
 
 `similar` resolves the argument to an absolute path before looking it up, matching how

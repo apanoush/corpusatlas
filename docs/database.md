@@ -1,12 +1,12 @@
 # Database
 
-`corpus-atlas` caches everything it can in a single SQLite file so that repeated runs
+`corpusatlas` caches everything it can in a single SQLite file so that repeated runs
 only pay for what changed. The schema is created by the tool itself on first use; no
 external tables are required.
 
 Path: `paths.db_path` in `config.toml` (default `corpus_atlas.db`), resolved with
 `expand_path()` (environment variables and `~`) and `resolve()`. Inspect the live values
-with `corpus-atlas info`.
+with `corpusatlas info`.
 
 ## Schema
 
@@ -158,13 +158,13 @@ consistent.
 ## Maintenance
 
 ```bash
-uv run corpus-atlas info                 # counts, models, effective config
+uv run corpusatlas info                 # counts, models, effective config
 
 # Full reset: drop the cache and rebuild
 trash-put corpus_atlas.db                # or: rm corpus_atlas.db
 
 # Force a complete re-extraction and re-embedding, keeping the file
-uv run corpus-atlas run --force
+uv run corpusatlas run --force
 
 # Compact after bulk deletions
 sqlite3 corpus_atlas.db "VACUUM;"

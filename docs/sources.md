@@ -5,7 +5,7 @@ A profile's documents come from one of two places:
 - **`files`** (default): scan the profile's `paths.directories`. This is the original
   behaviour and needs no `[source]` section.
 - **`database`**: read a list of file paths, and optionally per-file information, from an
-  external SQLite database. The file search is skipped; corpus-atlas still reads and
+  external SQLite database. The file search is skipped; corpusatlas still reads and
   extracts the files themselves.
 
 ```toml
@@ -62,7 +62,7 @@ The metadata surfaces where a document is shown:
 - `search`/`similar` `--json`, as a `metadata` object on each hit.
 
 ```bash
-uv run corpus-atlas search "graph connectivity" --json -p papers
+uv run corpusatlas search "graph connectivity" --json -p papers
 ```
 
 ```json
@@ -79,7 +79,7 @@ uv run corpus-atlas search "graph connectivity" --json -p papers
 
 ## Guarantees and edge cases
 
-- **The source database is opened read-only.** corpus-atlas connects with
+- **The source database is opened read-only.** corpusatlas connects with
   `file:...?mode=ro` and `PRAGMA query_only = ON`; it never writes to a database it does
   not own.
 - **`patterns` still filters.** Rows whose path does not match `paths.patterns` are
@@ -102,8 +102,8 @@ than reaching the database, so a typo cannot become a SQL error.
 ## Testing a source
 
 ```bash
-uv run corpus-atlas profiles -p papers        # name, directories, resolved database
-uv run corpus-atlas inspect FILE -p papers    # what one file contributes after preprocessing
-uv run corpus-atlas extract -p papers         # reports stored and dropped counts
-uv run corpus-atlas info -p papers            # row counts in corpus-atlas's own database
+uv run corpusatlas profiles -p papers        # name, directories, resolved database
+uv run corpusatlas inspect FILE -p papers    # what one file contributes after preprocessing
+uv run corpusatlas extract -p papers         # reports stored and dropped counts
+uv run corpusatlas info -p papers            # row counts in corpusatlas's own database
 ```

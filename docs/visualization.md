@@ -216,9 +216,9 @@ download-as-PNG, and `scrollZoom` is enabled. Lasso and box select are removed i
 ## Rebuilding
 
 ```bash
-uv run corpus-atlas visualize                 # cluster + project + write
-uv run corpus-atlas visualize -o map.html      # separate output file
-uv run corpus-atlas visualize --skip-llm       # keyword labels instead of LLM labels
+uv run corpusatlas visualize                 # cluster + project + write
+uv run corpusatlas visualize -o map.html      # separate output file
+uv run corpusatlas visualize --skip-llm       # keyword labels instead of LLM labels
 ```
 
 `visualize` re-runs clustering before projecting. Topic assignments are not stored in the

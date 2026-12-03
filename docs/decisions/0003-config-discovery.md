@@ -16,8 +16,8 @@ A tool needs a platform-appropriate place to look for configuration, which in Ru
 
 1. **Discover the configuration file** in this order, first match winning:
    1. `-c/--config PATH`
-   2. `$CORPUS_ATLAS_CONFIG`
-   3. `platformdirs.user_config_dir("corpus-atlas") / "config.toml"`
+   2. `$CORPUSATLAS_CONFIG`
+   3. `platformdirs.user_config_dir("corpusatlas") / "config.toml"`
    4. a user-created `config.toml` in the current directory (the repository ships
       `examples/config/config.toml`)
    5. otherwise raise `ConfigError` listing the locations searched
@@ -43,7 +43,7 @@ A tool needs a platform-appropriate place to look for configuration, which in Ru
 - **Standard-library XDG lookup, no dependency.** Works on Linux (the only platform in
   use) in about ten lines, but is wrong on macOS and Windows and reimplements a solved
   problem. Rejected in favour of the maintained library.
-- **Environment variable only (`$CORPUS_ATLAS_CONFIG`).** No directory search and no
+- **Environment variable only (`$CORPUSATLAS_CONFIG`).** No directory search and no
   precedence question, but requires the variable to be exported everywhere.
 - **A project-local config ahead of the user config.** More conventional for project
   tools, but it would shadow the personal profile whenever the command runs inside a
@@ -55,7 +55,7 @@ A tool needs a platform-appropriate place to look for configuration, which in Ru
 
 - `platformdirs` is now a runtime dependency. It is small and pure Python, so it does not
   affect the CLI startup work.
-- Running a bare `corpus-atlas` command inside a checkout uses the personal configuration
+- Running a bare `corpusatlas` command inside a checkout uses the personal configuration
   rather than the repo's; use `-c config.toml` when developing the tool.
 - `$VAR` expansion depends on the variable being set; an undefined variable is left
   literal and surfaces later as a missing file, rather than being dropped silently.
