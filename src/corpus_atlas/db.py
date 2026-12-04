@@ -212,9 +212,7 @@ class Database:
         existing_model = emb[0]
         if existing_model != model:
             return True
-        if item["content_hash"] != content_hash:
-            return True
-        return False
+        return item["content_hash"] != content_hash
 
     def items_pending_embedding(
         self, model: str, force: bool = False

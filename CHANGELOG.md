@@ -39,5 +39,5 @@ First public release.
 
 - Stale `doc/` links in the documentation and the example configuration.
 
-[Unreleased]: https://github.com/apanoush/corpus-atlas/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/apanoush/corpus-atlas/releases/tag/v0.1.0
+[Unreleased]: https://github.com/apanoush/corpusatlas/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/apanoush/corpusatlas/releases/tag/v0.1.0

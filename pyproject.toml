@@ -26,8 +26,8 @@ classifiers = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "sentence-transformers>=3.0",
-    "transformers>=4.40",
+    "sentence-transformers>=5.4",
+    "transformers>=4.41",
     "pymupdf>=1.24",
     "beautifulsoup4>=4.12",
     "typer>=0.15",
@@ -44,13 +44,13 @@ dependencies = [
 [project.optional-dependencies]
 # BLIP captioning and CLIP image vectors: pulls `transformers[vision]`, hence torchvision.
 # Text corpora do not need it, and the base install stays smaller without it.
-image = ["sentence-transformers[image]>=3.0"]
+image = ["sentence-transformers[image]>=5.4"]
 
 [project.urls]
-Homepage = "https://github.com/apanoush/corpus-atlas"
-Repository = "https://github.com/apanoush/corpus-atlas"
-Issues = "https://github.com/apanoush/corpus-atlas/issues"
-Changelog = "https://github.com/apanoush/corpus-atlas/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/apanoush/corpusatlas"
+Repository = "https://github.com/apanoush/corpusatlas"
+Issues = "https://github.com/apanoush/corpusatlas/issues"
+Changelog = "https://github.com/apanoush/corpusatlas/blob/main/CHANGELOG.md"
 
 [project.scripts]
 corpusatlas = "corpus_atlas.main:app"
@@ -100,6 +100,8 @@ torchvision = [
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+    "ruff>=0.17.6",
+    "ty>=0.0.112",
 ]
 torch-cpu = [
     "torch>=2.0",

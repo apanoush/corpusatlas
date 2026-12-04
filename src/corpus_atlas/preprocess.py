@@ -148,9 +148,10 @@ def _compile_regex(
 def run_steps(text: str, steps: list[_CompiledStep]) -> str | None:
     """Apply compiled steps in order. Returns None if a step drops the document."""
     for step in steps:
-        text = _apply(text, step)
-        if text is None:
+        result = _apply(text, step)
+        if result is None:
             return None
+        text = result
     return text
 
 

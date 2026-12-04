@@ -25,13 +25,16 @@ class Embedder:
             self._model = SentenceTransformer(self.model_name, device=self._device)
         return self._model
 
-    def load(self) -> "Embedder":
+    def load(self) -> Embedder:
         _ = self.model
         return self
 
     @property
     def dimensions(self) -> int:
-        return self.model.get_sentence_embedding_dimension()
+        dimension = self.model.get_embedding_dimension()
+        if dimension is None:
+            raise RuntimeError(f"{self.model_name} reports no embedding dimension")
+        return dimension
 
     def embed(
         self,

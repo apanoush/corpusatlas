@@ -170,7 +170,7 @@ def _label_with_llm(
     keywords: dict[int, list[str]],
     llm_model_name: str,
     llm_device: str,
-    llm_cache_dir: str,
+    llm_cache_dir: str | None,
 ) -> dict[int, str]:
     """Name each topic with a local instruction-tuned model.
 
@@ -227,7 +227,7 @@ def run_topic_modeling(
     stopwords: frozenset[str] | None = None,
     llm_model_name: str = "",
     llm_device: str = "cpu",
-    llm_cache_dir: str = "",
+    llm_cache_dir: str | None = None,
 ) -> tuple[np.ndarray, dict[int, str], dict[int, list[str]]]:
     """Cluster embeddings, derive keywords per topic, and label each topic.
 

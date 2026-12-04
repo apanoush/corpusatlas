@@ -58,7 +58,7 @@ uv sync --no-default-groups --group dev --group torch-cuda
 Or make it the default on your machine by changing `default-groups` in `pyproject.toml`
 to `["dev", "torch-cuda"]` and running `uv sync`. Then set `device = "cuda"` (or
 `"mps"` on Apple silicon) in `config.toml`. See
-[docs/configuration.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/configuration.md#using-a-gpu) for details.
+[docs/configuration.md](https://github.com/apanoush/corpusatlas/blob/main/docs/configuration.md#using-a-gpu) for details.
 
 ## Quick start
 
@@ -125,7 +125,7 @@ the label model download entirely.
 | `profiles` | list configured profiles |
 | `inspect` | show the text one file contributes after preprocessing |
 
-Full flag reference in [docs/cli.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/cli.md).
+Full flag reference in [docs/cli.md](https://github.com/apanoush/corpusatlas/blob/main/docs/cli.md).
 
 ## Configuration
 
@@ -135,7 +135,7 @@ a user-created `config.toml` in the current directory. The repository ships a ru
 split example in `examples/config/`. Every key is optional and falls back to a default,
 and `$VAR` / `~` in paths are expanded. Named profiles for several corpora can be
 declared inline under `[profiles.<name>]` or as `<name>.toml` files in a `profiles/`
-directory next to the config. See [docs/configuration.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/configuration.md) for the
+directory next to the config. See [docs/configuration.md](https://github.com/apanoush/corpusatlas/blob/main/docs/configuration.md) for the
 complete reference, and run `corpusatlas info` to see the values in effect.
 
 ### Image corpora
@@ -144,24 +144,24 @@ A profile can embed pictures instead of text. Setting `embedding.modality = "ima
 `extract` caption each image and `embed` store CLIP image vectors, while topic keywords
 and labels come from the captions. Search becomes cross-modal: a text query (French or
 English) retrieves the images nearest to it. See
-[docs/profiles.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/profiles.md#image-profiles) for the `art_references` example.
+[docs/profiles.md](https://github.com/apanoush/corpusatlas/blob/main/docs/profiles.md#image-profiles) for the `art_references` example.
 
 ## Documentation
 
 | Page | |
 |---|---|
-| [docs/index.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/index.md) | overview and pipeline diagram |
-| [docs/architecture.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/architecture.md) | modules, data flow, design decisions and alternatives |
-| [docs/cli.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/cli.md) | command and flag reference |
-| [docs/configuration.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/configuration.md) | every `config.toml` key |
-| [docs/profiles.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/profiles.md) | named per-corpus overrides, inline or as files |
-| [docs/sources.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/sources.md) | directory scan or an external file-information database |
-| [docs/preprocessing.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/preprocessing.md) | declarative cleanup rules applied before embedding |
-| [docs/database.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/database.md) | SQLite schema, caching, invalidation, maintenance |
-| [docs/topic-modeling.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/topic-modeling.md) | HDBSCAN, keywords, stopwords, LLM labels, tuning |
-| [docs/retrieval.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/retrieval.md) | semantic search and similarity over the same embeddings |
-| [docs/visualization.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/visualization.md) | UMAP projection and the Plotly figure |
-| [CHANGELOG.md](https://github.com/apanoush/corpus-atlas/blob/main/CHANGELOG.md) | release notes |
+| [docs/index.md](https://github.com/apanoush/corpusatlas/blob/main/docs/index.md) | overview and pipeline diagram |
+| [docs/architecture.md](https://github.com/apanoush/corpusatlas/blob/main/docs/architecture.md) | modules, data flow, design decisions and alternatives |
+| [docs/cli.md](https://github.com/apanoush/corpusatlas/blob/main/docs/cli.md) | command and flag reference |
+| [docs/configuration.md](https://github.com/apanoush/corpusatlas/blob/main/docs/configuration.md) | every `config.toml` key |
+| [docs/profiles.md](https://github.com/apanoush/corpusatlas/blob/main/docs/profiles.md) | named per-corpus overrides, inline or as files |
+| [docs/sources.md](https://github.com/apanoush/corpusatlas/blob/main/docs/sources.md) | directory scan or an external file-information database |
+| [docs/preprocessing.md](https://github.com/apanoush/corpusatlas/blob/main/docs/preprocessing.md) | declarative cleanup rules applied before embedding |
+| [docs/database.md](https://github.com/apanoush/corpusatlas/blob/main/docs/database.md) | SQLite schema, caching, invalidation, maintenance |
+| [docs/topic-modeling.md](https://github.com/apanoush/corpusatlas/blob/main/docs/topic-modeling.md) | HDBSCAN, keywords, stopwords, LLM labels, tuning |
+| [docs/retrieval.md](https://github.com/apanoush/corpusatlas/blob/main/docs/retrieval.md) | semantic search and similarity over the same embeddings |
+| [docs/visualization.md](https://github.com/apanoush/corpusatlas/blob/main/docs/visualization.md) | UMAP projection and the Plotly figure |
+| [CHANGELOG.md](https://github.com/apanoush/corpusatlas/blob/main/CHANGELOG.md) | release notes |
 
 ## Project layout
 
@@ -194,11 +194,11 @@ The pipeline caches aggressively so that reruns are cheap:
 
 Only the first two steps write anything. Topic modeling, the map, and retrieval are all
 read-only consumers of the cache, so the tool is cheap to extend: one embedding pass
-serves every feature. See [docs/architecture.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/architecture.md) for the trade-offs.
+serves every feature. See [docs/architecture.md](https://github.com/apanoush/corpusatlas/blob/main/docs/architecture.md) for the trade-offs.
 
 ## License
 
-`corpusatlas` is licensed under the [GNU Affero General Public License v3.0 only](https://github.com/apanoush/corpus-atlas/blob/main/LICENSE)
+`corpusatlas` is licensed under the [GNU Affero General Public License v3.0 only](https://github.com/apanoush/corpusatlas/blob/main/LICENSE)
 (SPDX: `AGPL-3.0-only`). This follows from `PyMuPDF`, a runtime dependency that is dual
 licensed AGPL-3.0 or commercially, so the combined work cannot be offered under a more
 permissive license.

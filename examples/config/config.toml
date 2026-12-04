@@ -3,8 +3,8 @@
 # Every key is optional: a missing key falls back to the default shown here. Paths may
 # use ~ and $VAR. Run `corpusatlas info` to see the values actually in effect.
 #
-# Reference: https://github.com/apanoush/corpus-atlas/blob/main/docs/configuration.md
-# Named profiles: https://github.com/apanoush/corpus-atlas/blob/main/docs/profiles.md
+# Reference: https://github.com/apanoush/corpusatlas/blob/main/docs/configuration.md
+# Named profiles: https://github.com/apanoush/corpusatlas/blob/main/docs/profiles.md
 #
 # Named profiles can also live as `<name>.toml` files in the `profiles/` directory next
 # to this file, and are selected with -p/--profile. The repository ships a split example

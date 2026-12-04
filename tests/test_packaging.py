@@ -49,12 +49,12 @@ def test_base_install_does_not_pull_the_image_stack():
     """torchvision arrives only through the `image` extra, not the base install."""
     project = _project()
 
-    assert "sentence-transformers>=3.0" in project["dependencies"]
+    assert "sentence-transformers>=5.4" in project["dependencies"]
     assert not any(
         "sentence-transformers[image]" in dep for dep in project["dependencies"]
     )
     assert project["optional-dependencies"]["image"] == [
-        "sentence-transformers[image]>=3.0"
+        "sentence-transformers[image]>=5.4"
     ]
 
 

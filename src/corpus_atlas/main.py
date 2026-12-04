@@ -4,17 +4,16 @@ import json
 from importlib.resources import files
 from importlib.util import find_spec
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import typer
 from rich.console import Console
 from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
     Progress,
     SpinnerColumn,
     TextColumn,
-    BarColumn,
-    MofNCompleteColumn,
 )
 from rich.table import Table
 
@@ -130,7 +129,7 @@ def _run_extraction(
             progress.update(task, description=f"Extracting: {file_path.name}")
             try:
                 raw_text, extracted_title = extract_document(file_path)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - one bad file must not abort
                 console.print(f"[red]Failed to extract {file_path}: {e}[/red]")
                 progress.advance(task)
                 continue
@@ -207,7 +206,7 @@ def _run_embedding(
     embedder.load()
     console.print(f"[dim]Model dimension: {embedder.dimensions}[/dim]")
 
-    paths, texts, titles, _ = db.load_all_texts()
+    paths, texts, _titles, _ = db.load_all_texts()
     pending_texts: list[str] = []
     pending_paths: list[str] = []
     pending_ids: list[int] = []
@@ -396,7 +395,7 @@ def run(
         config, db, config.embedding.model, config.embedding.batch_size, force
     )
     if embedded == 0 and not force:
-        paths_file, ids, vectors, _titles, _types = db.load_all_embeddings(
+        paths_file, _ids, vectors, _titles, _types = db.load_all_embeddings(
             model=config.embedding.model
         )
         if not vectors:
@@ -405,7 +404,7 @@ def run(
             )
             raise typer.Exit(1)
     else:
-        paths_file, ids, vectors, _titles, _types = db.load_all_embeddings(
+        paths_file, _ids, vectors, _titles, _types = db.load_all_embeddings(
             model=config.embedding.model
         )
 
@@ -535,7 +534,7 @@ def topics(
     ),
     model: str = typer.Option("", "--model", "-m", help="Filter embeddings by model"),
     skip_llm: bool = typer.Option(False, "--skip-llm", help="Skip LLM topic naming"),
-    output_json: Optional[str] = typer.Option(
+    output_json: str | None = typer.Option(
         None, "--output-json", "-o", help="Save topic info as JSON"
     ),
 ) -> None:
@@ -733,7 +732,7 @@ def visualize(
     model: str = typer.Option("", "--model", "-m", help="Filter embeddings by model"),
     output: str = typer.Option("", "--output", "-o", help="Override output HTML path"),
     skip_llm: bool = typer.Option(False, "--skip-llm", help="Skip LLM topic naming"),
-    json_input: Optional[str] = typer.Option(
+    json_input: str | None = typer.Option(
         None, "--json-input", "-j", help="Load topic labels from a JSON file"
     ),
 ) -> None:
