@@ -1,0 +1,47 @@
+name: TestPyPI
+
+# Manual dry run of the release: build, publish to TestPyPI, then install the
+# published distribution back in a clean environment and run the CLI.
+# Requires a pending publisher on TestPyPI for:
+#   owner apanoush, repository corpusatlas, workflow testpypi.yml, environment testpypi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build
+        run: uv build
+      - name: Check metadata
+        run: uvx twine check dist/*
+      - name: Publish to TestPyPI
+        run: >-
+          uv publish
+          --publish-url https://test.pypi.org/legacy/
+          --trusted-publishing always
+      - name: Install from TestPyPI
+        run: |
+          uv venv /tmp/smoke
+          version="$(uv version --short)"
+          for attempt in 1 2 3 4 5; do
+            if uv pip install --python /tmp/smoke/bin/python \
+              --index-url https://test.pypi.org/simple/ \
+              --extra-index-url https://pypi.org/simple/ \
+              "corpusatlas==${version}"; then
+              break
+            fi
+            echo "TestPyPI not serving ${version} yet, retrying in 15s"
+            sleep 15
+          done
+          /tmp/smoke/bin/corpusatlas --help
