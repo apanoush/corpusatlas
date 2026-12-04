@@ -171,8 +171,7 @@ Full details, including the caching and invalidation rules, in
 
 `torch` and `torchvision` are installed from PyTorch's own indexes (dedicated
 `[[tool.uv.index]]` entries), selected by dependency group: `torch-cpu` is a default group
-so `uv sync` installs the CPU build, and `torch-cuda` installs the CUDA build. See
-[0005](decisions/0005-gpu-torch.md).
+so `uv sync` installs the CPU build, and `torch-cuda` installs the CUDA build.
 
 The image stack is an optional extra rather than a base dependency: `pip install
 corpusatlas[image]` adds `torchvision` and the BLIP/CLIP code paths, while a text-only

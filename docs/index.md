@@ -54,7 +54,6 @@ first expensive step and is skipped entirely when the cache is warm.
 | [topic-modeling.md](topic-modeling.md) | HDBSCAN, TF-IDF keywords, stopwords, LLM labeling, tuning |
 | [retrieval.md](retrieval.md) | Semantic search and similarity over the same embeddings |
 | [visualization.md](visualization.md) | UMAP projection, Plotly layout, colors, hover text and thumbnails |
-| [decisions/](decisions/index.md) | Records of significant decisions, with alternatives |
 
 ## Repository layout
 
