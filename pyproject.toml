@@ -50,7 +50,7 @@ image = ["sentence-transformers[image]>=3.0"]
 Homepage = "https://github.com/apanoush/corpus-atlas"
 Repository = "https://github.com/apanoush/corpus-atlas"
 Issues = "https://github.com/apanoush/corpus-atlas/issues"
-Changelog = "https://github.com/apanoush/corpus-atlas/releases"
+Changelog = "https://github.com/apanoush/corpus-atlas/blob/main/CHANGELOG.md"
 
 [project.scripts]
 corpusatlas = "corpus_atlas.main:app"

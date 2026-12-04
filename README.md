@@ -161,6 +161,7 @@ English) retrieves the images nearest to it. See
 | [docs/topic-modeling.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/topic-modeling.md) | HDBSCAN, keywords, stopwords, LLM labels, tuning |
 | [docs/retrieval.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/retrieval.md) | semantic search and similarity over the same embeddings |
 | [docs/visualization.md](https://github.com/apanoush/corpus-atlas/blob/main/docs/visualization.md) | UMAP projection and the Plotly figure |
+| [CHANGELOG.md](https://github.com/apanoush/corpus-atlas/blob/main/CHANGELOG.md) | release notes |
 
 ## Project layout
 
