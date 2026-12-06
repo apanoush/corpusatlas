@@ -4,7 +4,28 @@ Extract text from a folder of documents, compute sentence embeddings once, and r
 to cluster and label topics, browse an interactive 2D map, and answer semantic search and
 similarity queries.
 
-Built for academic and technical corpora: PDFs, HTML pages, and Markdown notes. 
+Built for academic and technical corpora: PDFs, HTML pages, and Markdown notes.
+
+## Main features
+
+- **One embedding pass powers everything.** Text is extracted and hashed once, only
+  changed documents are re-embedded, and clustering, search, similarity and the map all
+  read the same cached vectors.
+- **Topic discovery without an API key.** HDBSCAN clusters the vectors, per-topic TF-IDF
+  names the clusters, and an optional local 0.5B model turns the keywords into 3-7 word
+  labels (`--skip-llm` keeps it keyword-only).
+- **Semantic search and similarity.** Query the corpus in natural language, or ask for the
+  documents nearest to one file, with no extra indexing step.
+- **An interactive 2D map.** UMAP projects the same vectors and Plotly writes a
+  self-contained HTML file; image corpora get thumbnails on hover.
+- **Your own corpus.** PDFs, HTML pages and Markdown notes from a folder tree or an
+  external catalogue database, with declarative preprocessing rules.
+- **Several corpora, one config.** Named profiles override paths, models and outputs, and
+  `corpusatlas init-config` writes a commented starting point.
+- **Image corpora too.** The optional `image` extra adds BLIP captions and CLIP vectors, so
+  a text query retrieves pictures across modalities.
+- **Local-first.** CPU or GPU, weights downloaded once from the Hugging Face Hub, no API
+  keys, and no document leaves the machine.
 
 ## Install
 
@@ -179,22 +200,19 @@ Run the test suite with `uv run pytest`.
 
 ## How it works
 
-The pipeline caches aggressively so that reruns are cheap:
+Extraction and embedding are the only stages that write: text is hashed so a rerun skips
+unchanged documents, new text is embedded once, and every later stage reads that SQLite
+cache instead of touching the corpus again. Clustering, labeling, search and the map are
+therefore read-only consumers of the same vectors. The pipeline diagram is in
+[docs/index.md](https://github.com/apanoush/corpusatlas/blob/main/docs/index.md), and
+[docs/architecture.md](https://github.com/apanoush/corpusatlas/blob/main/docs/architecture.md)
+covers the module boundaries and the trade-offs.
 
-1. Each file is extracted to plain text and hashed (CRC32 over the text, not the bytes).
-   Unchanged hashes are skipped.
-2. Only new or changed documents are embedded with a `SentenceTransformer` and stored as
-   float32 blobs in SQLite.
-3. HDBSCAN clusters the embedding matrix; a per-cluster TF-IDF over unigrams and bigrams
-   yields keywords; a local 0.5B-parameter instruction model turns those keywords into a
-   3-7 word label.
-4. UMAP projects the same embeddings to 2D and Plotly renders the map.
-5. `search` and `similar` reuse the same embeddings for cosine-similarity retrieval, with
-   no extra pass over the corpus.
+## Status
 
-Only the first two steps write anything. Topic modeling, the map, and retrieval are all
-read-only consumers of the cache, so the tool is cheap to extend: one embedding pass
-serves every feature. See [docs/architecture.md](https://github.com/apanoush/corpusatlas/blob/main/docs/architecture.md) for the trade-offs.
+0.1.0, first public release. The CLI and configuration format may still change in 0.x
+releases; [CHANGELOG.md](https://github.com/apanoush/corpusatlas/blob/main/CHANGELOG.md)
+records what moved.
 
 ## License
 
